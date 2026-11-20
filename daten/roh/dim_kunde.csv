@@ -1,0 +1,21 @@
+kunde_id,kunde,region,ist_grosskunde
+K01,Kunde 01 (fiktiv),Niedersachsen,1
+K02,Kunde 02 (fiktiv),übriges Deutschland,1
+K03,Kunde 03 (fiktiv),EU,1
+K04,Kunde 04 (fiktiv),Niedersachsen,0
+K05,Kunde 05 (fiktiv),übriges Deutschland,0
+K06,Kunde 06 (fiktiv),EU,0
+K07,Kunde 07 (fiktiv),Nicht-EU,0
+K08,Kunde 08 (fiktiv),Niedersachsen,0
+K09,Kunde 09 (fiktiv),übriges Deutschland,0
+K10,Kunde 10 (fiktiv),EU,0
+K11,Kunde 11 (fiktiv),Nicht-EU,0
+K12,Kunde 12 (fiktiv),Niedersachsen,0
+K13,Kunde 13 (fiktiv),übriges Deutschland,0
+K14,Kunde 14 (fiktiv),EU,0
+K15,Kunde 15 (fiktiv),Nicht-EU,0
+K16,Kunde 16 (fiktiv),Niedersachsen,0
+K17,Kunde 17 (fiktiv),übriges Deutschland,0
+K18,Kunde 18 (fiktiv),EU,0
+K19,Kunde 19 (fiktiv),Nicht-EU,0
+K20,Kunde 20 (fiktiv),Niedersachsen,0

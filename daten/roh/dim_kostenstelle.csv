@@ -1,0 +1,11 @@
+kostenstelle_id,kostenstelle,bereich,produktgruppe_id,ist_hilfskostenstelle
+100,Fertigung Präzisionsteile,Fertigung,1,0
+110,Fertigung Baugruppen,Fertigung,2,0
+120,Ersatzteillager und Versand,Fertigung,3,0
+200,Einkauf und Materialwirtschaft,Material,,0
+210,Qualitätssicherung,Fertigung,,1
+220,Instandhaltung,Fertigung,,1
+300,Vertrieb Inland,Vertrieb,,0
+310,Vertrieb Export,Vertrieb,,0
+400,Geschäftsführung und Verwaltung,Verwaltung,,0
+410,Finanzen und Controlling,Verwaltung,,0

@@ -1,0 +1,9 @@
+konto_id,konto,kontogruppe,variabel_oder_fix
+4000,Umsatzerlöse,Umsatz,
+5000,Material Aluminium,Material,variabel
+5010,Material Kunststoff und Zukaufteile,Material,variabel
+5100,Energie Fertigung,Energie,variabel
+6000,Löhne und Gehälter,Personal,fix
+7000,Abschreibungen,Abschreibung,fix
+7100,Fremdinstandhaltung,Sonstiges,fix
+7200,Sonstige betriebliche Kosten,Sonstiges,fix

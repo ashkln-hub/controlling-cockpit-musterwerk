@@ -1,0 +1,285 @@
+// Prüfabfrage für die DAX-Abfrageansicht in Power BI Desktop
+// Alle Daten sind fiktiv. Die Abfrage definiert alle Measures nur für diese Abfrage und zeigt die Stichprobe.
+// Ins Modell kommen die Measures über measures_tmdl.tmdl in der TMDL-Ansicht (siehe Anleitung, Schritt 4).
+// Das Ergebnis muss den Werten aus Abschnitt 7 der Anleitung entsprechen.
+
+DEFINE
+    MEASURE Kennzahlen[Umsatz Ist] =
+        CALCULATE ( SUM ( fakt_umsatz[umsatz] ), fakt_umsatz[szenario] = "Ist" )
+
+    MEASURE Kennzahlen[Umsatz Plan] =
+        CALCULATE ( SUM ( fakt_umsatz[umsatz] ), fakt_umsatz[szenario] = "Plan" )
+
+    MEASURE Kennzahlen[Umsatz Forecast] =
+        CALCULATE ( SUM ( fakt_umsatz[umsatz] ), fakt_umsatz[szenario] = "Forecast" )
+
+    MEASURE Kennzahlen[Umsatz Ist und Forecast] =
+        [Umsatz Ist] + [Umsatz Forecast]
+
+    MEASURE Kennzahlen[Menge Ist] =
+        CALCULATE ( SUM ( fakt_umsatz[menge] ), fakt_umsatz[szenario] = "Ist" )
+
+    MEASURE Kennzahlen[Menge Plan] =
+        CALCULATE ( SUM ( fakt_umsatz[menge] ), fakt_umsatz[szenario] = "Plan" )
+
+    MEASURE Kennzahlen[Umsatz Plan Ist-Monate] =
+        SUMX (
+            VALUES ( Kalender[Monatsbeginn] ),
+            IF ( NOT ISBLANK ( [Umsatz Ist] ), [Umsatz Plan] )
+        )
+
+    MEASURE Kennzahlen[Abweichung absolut] =
+        IF ( NOT ISBLANK ( [Umsatz Ist] ), [Umsatz Ist] - [Umsatz Plan Ist-Monate] )
+
+    MEASURE Kennzahlen[Abweichung %] =
+        DIVIDE ( [Abweichung absolut], [Umsatz Plan Ist-Monate] )
+
+    MEASURE Kennzahlen[Umsatz Ist YTD] =
+        TOTALYTD ( [Umsatz Ist], Kalender[Date] )
+
+    MEASURE Kennzahlen[Umsatz Plan YTD] =
+        TOTALYTD ( [Umsatz Plan], Kalender[Date] )
+
+    MEASURE Kennzahlen[Umsatz Vorjahr] =
+        CALCULATE ( [Umsatz Ist], SAMEPERIODLASTYEAR ( Kalender[Date] ) )
+
+    MEASURE Kennzahlen[Umsatz gegen Vorjahr %] =
+        DIVIDE ( [Umsatz Ist] - [Umsatz Vorjahr], [Umsatz Vorjahr] )
+
+    MEASURE Kennzahlen[Preisabweichung] =
+        SUMX (
+            VALUES ( Kalender[Monatsbeginn] ),
+            IF (
+                [Menge Ist] > 0,
+                SUMX (
+                    VALUES ( dim_produktgruppe[produktgruppe_id] ),
+                    VAR MengeIst = [Menge Ist]
+                    VAR PreisIst = DIVIDE ( [Umsatz Ist], MengeIst )
+                    VAR PreisPlan = DIVIDE ( [Umsatz Plan], [Menge Plan] )
+                    RETURN ( PreisIst - PreisPlan ) * MengeIst
+                )
+            )
+        )
+
+    MEASURE Kennzahlen[Volumenabweichung] =
+        SUMX (
+            VALUES ( Kalender[Monatsbeginn] ),
+            IF (
+                [Menge Ist] > 0,
+                ( [Menge Ist] - [Menge Plan] ) * DIVIDE ( [Umsatz Plan], [Menge Plan] )
+            )
+        )
+
+    MEASURE Kennzahlen[Mixabweichung] =
+        SUMX (
+            VALUES ( Kalender[Monatsbeginn] ),
+            VAR MengeIstGesamt = [Menge Ist]
+            VAR MengePlanGesamt = [Menge Plan]
+            VAR Durchschnittspreis = DIVIDE ( [Umsatz Plan], MengePlanGesamt )
+            RETURN
+                IF (
+                    MengeIstGesamt > 0,
+                    SUMX (
+                        VALUES ( dim_produktgruppe[produktgruppe_id] ),
+                        ( DIVIDE ( [Menge Ist], MengeIstGesamt ) - DIVIDE ( [Menge Plan], MengePlanGesamt ) )
+                            * MengeIstGesamt
+                            * ( DIVIDE ( [Umsatz Plan], [Menge Plan] ) - Durchschnittspreis )
+                    )
+                )
+        )
+
+    MEASURE Kennzahlen[Umsatzabweichung gesamt] =
+        SUMX (
+            VALUES ( Kalender[Monatsbeginn] ),
+            IF ( [Menge Ist] > 0, [Umsatz Ist] - [Umsatz Plan] )
+        )
+
+    MEASURE Kennzahlen[Kontrolle Abweichung] =
+        ROUND ( [Preisabweichung] + [Volumenabweichung] + [Mixabweichung] - [Umsatzabweichung gesamt], 2 )
+
+    MEASURE Kennzahlen[Kosten Ist] =
+        CALCULATE ( SUM ( fakt_kosten[betrag] ), fakt_kosten[szenario] = "Ist" )
+
+    MEASURE Kennzahlen[Kosten Plan] =
+        CALCULATE ( SUM ( fakt_kosten[betrag] ), fakt_kosten[szenario] = "Plan" )
+
+    MEASURE Kennzahlen[Kosten Forecast] =
+        CALCULATE ( SUM ( fakt_kosten[betrag] ), fakt_kosten[szenario] = "Forecast" )
+
+    MEASURE Kennzahlen[Kosten Plan Ist-Monate] =
+        SUMX (
+            VALUES ( Kalender[Monatsbeginn] ),
+            IF ( NOT ISBLANK ( [Kosten Ist] ), [Kosten Plan] )
+        )
+
+    MEASURE Kennzahlen[Kostenabweichung] =
+        [Kosten Ist] - [Kosten Plan Ist-Monate]
+
+    MEASURE Kennzahlen[Mitarbeitende Ist] =
+        CALCULATE ( SUM ( fakt_personal[anzahl_mitarbeitende] ), fakt_personal[szenario] = "Ist" )
+
+    MEASURE Kennzahlen[Mitarbeitende Plan] =
+        CALCULATE ( SUM ( fakt_personal[anzahl_mitarbeitende] ), fakt_personal[szenario] = "Plan" )
+
+    MEASURE Kennzahlen[Umlage Ist] =
+        SUMX (
+            VALUES ( Kalender[Monatsbeginn] ),
+            VAR Hilfskosten =
+                CALCULATE (
+                    [Kosten Ist],
+                    REMOVEFILTERS ( dim_kostenstelle ),
+                    REMOVEFILTERS ( dim_produktgruppe ),
+                    dim_kostenstelle[ist_hilfskostenstelle] = 1
+                )
+            VAR MitarbeitendeAlle =
+                CALCULATE (
+                    [Mitarbeitende Ist],
+                    REMOVEFILTERS ( dim_kostenstelle ),
+                    REMOVEFILTERS ( dim_produktgruppe ),
+                    NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] )
+                )
+            VAR MitarbeitendeAuswahl =
+                CALCULATE ( [Mitarbeitende Ist], NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] ) )
+            RETURN
+                DIVIDE ( Hilfskosten * MitarbeitendeAuswahl, MitarbeitendeAlle )
+        )
+
+    MEASURE Kennzahlen[Umlage Plan] =
+        SUMX (
+            VALUES ( Kalender[Monatsbeginn] ),
+            VAR Hilfskosten =
+                CALCULATE (
+                    [Kosten Plan],
+                    REMOVEFILTERS ( dim_kostenstelle ),
+                    REMOVEFILTERS ( dim_produktgruppe ),
+                    dim_kostenstelle[ist_hilfskostenstelle] = 1
+                )
+            VAR MitarbeitendeAlle =
+                CALCULATE (
+                    [Mitarbeitende Plan],
+                    REMOVEFILTERS ( dim_kostenstelle ),
+                    REMOVEFILTERS ( dim_produktgruppe ),
+                    NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] )
+                )
+            VAR MitarbeitendeAuswahl =
+                CALCULATE ( [Mitarbeitende Plan], NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] ) )
+            RETURN
+                DIVIDE ( Hilfskosten * MitarbeitendeAuswahl, MitarbeitendeAlle )
+        )
+
+    MEASURE Kennzahlen[Variable Kosten Ist] =
+        CALCULATE ( [Kosten Ist], dim_konto[variabel_oder_fix] = "variabel" )
+
+    MEASURE Kennzahlen[Variable Kosten Plan] =
+        CALCULATE ( [Kosten Plan], dim_konto[variabel_oder_fix] = "variabel" )
+
+    MEASURE Kennzahlen[DB I] =
+        [Umsatz Ist] - [Variable Kosten Ist]
+
+    MEASURE Kennzahlen[DB I Plan] =
+        [Umsatz Plan] - [Variable Kosten Plan]
+
+    MEASURE Kennzahlen[Fixe Kosten Fertigung Ist] =
+        CALCULATE (
+            [Kosten Ist],
+            dim_konto[variabel_oder_fix] = "fix",
+            NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] )
+        )
+
+    MEASURE Kennzahlen[Fixe Kosten Fertigung Plan] =
+        CALCULATE (
+            [Kosten Plan],
+            dim_konto[variabel_oder_fix] = "fix",
+            NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] )
+        )
+
+    MEASURE Kennzahlen[DB II] =
+        [DB I] - [Fixe Kosten Fertigung Ist] - [Umlage Ist]
+
+    MEASURE Kennzahlen[DB II Plan] =
+        [DB I Plan] - [Fixe Kosten Fertigung Plan] - [Umlage Plan]
+
+    MEASURE Kennzahlen[DB-Marge %] =
+        DIVIDE ( [DB I], [Umsatz Ist] )
+
+    MEASURE Kennzahlen[DB-Marge Plan %] =
+        DIVIDE ( [DB I Plan], [Umsatz Plan] )
+
+    MEASURE Kennzahlen[EBIT] =
+        CALCULATE (
+            [Umsatz Ist] - [Kosten Ist],
+            REMOVEFILTERS ( dim_produktgruppe ),
+            REMOVEFILTERS ( dim_kostenstelle )
+        )
+
+    MEASURE Kennzahlen[EBIT Plan] =
+        CALCULATE (
+            [Umsatz Plan] - [Kosten Plan],
+            REMOVEFILTERS ( dim_produktgruppe ),
+            REMOVEFILTERS ( dim_kostenstelle )
+        )
+
+    MEASURE Kennzahlen[EBIT Forecast] =
+        CALCULATE (
+            [Umsatz Forecast] - [Kosten Forecast],
+            REMOVEFILTERS ( dim_produktgruppe ),
+            REMOVEFILTERS ( dim_kostenstelle )
+        )
+
+    MEASURE Kennzahlen[EBIT Vorjahr] =
+        CALCULATE ( [EBIT], SAMEPERIODLASTYEAR ( Kalender[Date] ) )
+
+    MEASURE Kennzahlen[EBIT-Marge %] =
+        DIVIDE ( [EBIT], CALCULATE ( [Umsatz Ist], REMOVEFILTERS ( dim_produktgruppe ) ) )
+
+    MEASURE Kennzahlen[EBIT-Marge Plan %] =
+        DIVIDE ( [EBIT Plan], CALCULATE ( [Umsatz Plan], REMOVEFILTERS ( dim_produktgruppe ) ) )
+
+    MEASURE Kennzahlen[Materialquote %] =
+        DIVIDE (
+            CALCULATE ( [Kosten Ist], dim_konto[kontogruppe] = "Material" ),
+            [Umsatz Ist]
+        )
+
+    MEASURE Kennzahlen[Personalquote %] =
+        DIVIDE (
+            CALCULATE ( [Kosten Ist], dim_konto[kontogruppe] = "Personal" ),
+            [Umsatz Ist]
+        )
+
+    MEASURE Kennzahlen[Umsatz je Kopf p. a.] =
+        VAR Monate =
+            FILTER ( VALUES ( Kalender[Monatsbeginn] ), NOT ISBLANK ( [Umsatz Ist] ) )
+        VAR Koepfe =
+            SUMX (
+                Monate,
+                CALCULATE (
+                    [Mitarbeitende Ist],
+                    REMOVEFILTERS ( dim_kostenstelle ),
+                    REMOVEFILTERS ( dim_produktgruppe )
+                )
+            )
+        RETURN
+            DIVIDE ( SUMX ( Monate, [Umsatz Ist] ) * 12, Koepfe )
+
+    MEASURE Kennzahlen[Wasserfall Wert] =
+        SWITCH (
+            SELECTEDVALUE ( Wasserfall[Schritt] ),
+            "1 Preis", [Preisabweichung],
+            "2 Volumen", [Volumenabweichung],
+            "3 Mix", [Mixabweichung]
+        )
+
+EVALUATE
+ROW (
+    "Umsatz Ist Oktober", CALCULATE ( [Umsatz Ist], Kalender[Jahr] = 2026, Kalender[Monat] = 10 ),
+    "EBIT Oktober", CALCULATE ( [EBIT], Kalender[Jahr] = 2026, Kalender[Monat] = 10 ),
+    "EBIT Juni", CALCULATE ( [EBIT], Kalender[Jahr] = 2026, Kalender[Monat] = 6 ),
+    "Umsatz Ist YTD Oktober", CALCULATE ( [Umsatz Ist YTD], Kalender[Jahr] = 2026, Kalender[Monat] = 10 ),
+    "Umsatz Plan YTD Oktober", CALCULATE ( [Umsatz Plan YTD], Kalender[Jahr] = 2026, Kalender[Monat] = 10 ),
+    "EBIT YTD Oktober", CALCULATE ( [EBIT], Kalender[Jahr] = 2026, Kalender[Monat] <= 10 ),
+    "Preisabweichung YTD", CALCULATE ( [Preisabweichung], Kalender[Jahr] = 2026 ),
+    "Volumenabweichung YTD", CALCULATE ( [Volumenabweichung], Kalender[Jahr] = 2026 ),
+    "Mixabweichung YTD", CALCULATE ( [Mixabweichung], Kalender[Jahr] = 2026 ),
+    "Kontrolle Abweichung", CALCULATE ( [Kontrolle Abweichung], Kalender[Jahr] = 2026 )
+)

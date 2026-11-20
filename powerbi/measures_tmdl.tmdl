@@ -1,0 +1,363 @@
+createOrReplace
+
+	ref table Kennzahlen
+
+		measure 'Umsatz Ist' =
+				CALCULATE ( SUM ( fakt_umsatz[umsatz] ), fakt_umsatz[szenario] = "Ist" )
+			formatString: #,0
+			displayFolder: Umsatz
+
+		measure 'Umsatz Plan' =
+				CALCULATE ( SUM ( fakt_umsatz[umsatz] ), fakt_umsatz[szenario] = "Plan" )
+			formatString: #,0
+			displayFolder: Umsatz
+
+		measure 'Umsatz Forecast' =
+				CALCULATE ( SUM ( fakt_umsatz[umsatz] ), fakt_umsatz[szenario] = "Forecast" )
+			formatString: #,0
+			displayFolder: Umsatz
+
+		measure 'Umsatz Ist und Forecast' =
+				[Umsatz Ist] + [Umsatz Forecast]
+			formatString: #,0
+			displayFolder: Umsatz
+
+		measure 'Menge Ist' =
+				CALCULATE ( SUM ( fakt_umsatz[menge] ), fakt_umsatz[szenario] = "Ist" )
+			formatString: #,0
+			displayFolder: Umsatz
+
+		measure 'Menge Plan' =
+				CALCULATE ( SUM ( fakt_umsatz[menge] ), fakt_umsatz[szenario] = "Plan" )
+			formatString: #,0
+			displayFolder: Umsatz
+
+		measure 'Umsatz Plan Ist-Monate' =
+				SUMX (
+				    VALUES ( Kalender[Monatsbeginn] ),
+				    IF ( NOT ISBLANK ( [Umsatz Ist] ), [Umsatz Plan] )
+				)
+			formatString: #,0
+			displayFolder: Soll-Ist
+
+		measure 'Abweichung absolut' =
+				IF ( NOT ISBLANK ( [Umsatz Ist] ), [Umsatz Ist] - [Umsatz Plan Ist-Monate] )
+			formatString: #,0
+			displayFolder: Soll-Ist
+
+		measure 'Abweichung %' =
+				DIVIDE ( [Abweichung absolut], [Umsatz Plan Ist-Monate] )
+			formatString: 0.0 %
+			displayFolder: Soll-Ist
+
+		measure 'Umsatz Ist YTD' =
+				TOTALYTD ( [Umsatz Ist], Kalender[Date] )
+			formatString: #,0
+			displayFolder: Soll-Ist
+
+		measure 'Umsatz Plan YTD' =
+				TOTALYTD ( [Umsatz Plan], Kalender[Date] )
+			formatString: #,0
+			displayFolder: Soll-Ist
+
+		measure 'Umsatz Vorjahr' =
+				CALCULATE ( [Umsatz Ist], SAMEPERIODLASTYEAR ( Kalender[Date] ) )
+			formatString: #,0
+			displayFolder: Soll-Ist
+
+		measure 'Umsatz gegen Vorjahr %' =
+				DIVIDE ( [Umsatz Ist] - [Umsatz Vorjahr], [Umsatz Vorjahr] )
+			formatString: 0.0 %
+			displayFolder: Soll-Ist
+
+		measure 'Preisabweichung' =
+				SUMX (
+				    VALUES ( Kalender[Monatsbeginn] ),
+				    IF (
+				        [Menge Ist] > 0,
+				        SUMX (
+				            VALUES ( dim_produktgruppe[produktgruppe_id] ),
+				            VAR MengeIst = [Menge Ist]
+				            VAR PreisIst = DIVIDE ( [Umsatz Ist], MengeIst )
+				            VAR PreisPlan = DIVIDE ( [Umsatz Plan], [Menge Plan] )
+				            RETURN ( PreisIst - PreisPlan ) * MengeIst
+				        )
+				    )
+				)
+			formatString: #,0
+			displayFolder: Abweichungsanalyse
+
+		measure 'Volumenabweichung' =
+				SUMX (
+				    VALUES ( Kalender[Monatsbeginn] ),
+				    IF (
+				        [Menge Ist] > 0,
+				        ( [Menge Ist] - [Menge Plan] ) * DIVIDE ( [Umsatz Plan], [Menge Plan] )
+				    )
+				)
+			formatString: #,0
+			displayFolder: Abweichungsanalyse
+
+		measure 'Mixabweichung' =
+				SUMX (
+				    VALUES ( Kalender[Monatsbeginn] ),
+				    VAR MengeIstGesamt = [Menge Ist]
+				    VAR MengePlanGesamt = [Menge Plan]
+				    VAR Durchschnittspreis = DIVIDE ( [Umsatz Plan], MengePlanGesamt )
+				    RETURN
+				        IF (
+				            MengeIstGesamt > 0,
+				            SUMX (
+				                VALUES ( dim_produktgruppe[produktgruppe_id] ),
+				                ( DIVIDE ( [Menge Ist], MengeIstGesamt ) - DIVIDE ( [Menge Plan], MengePlanGesamt ) )
+				                    * MengeIstGesamt
+				                    * ( DIVIDE ( [Umsatz Plan], [Menge Plan] ) - Durchschnittspreis )
+				            )
+				        )
+				)
+			formatString: #,0
+			displayFolder: Abweichungsanalyse
+
+		measure 'Umsatzabweichung gesamt' =
+				SUMX (
+				    VALUES ( Kalender[Monatsbeginn] ),
+				    IF ( [Menge Ist] > 0, [Umsatz Ist] - [Umsatz Plan] )
+				)
+			formatString: #,0
+			displayFolder: Abweichungsanalyse
+
+		measure 'Kontrolle Abweichung' =
+				ROUND ( [Preisabweichung] + [Volumenabweichung] + [Mixabweichung] - [Umsatzabweichung gesamt], 2 )
+			formatString: #,0.00
+			displayFolder: Abweichungsanalyse
+
+		measure 'Kosten Ist' =
+				CALCULATE ( SUM ( fakt_kosten[betrag] ), fakt_kosten[szenario] = "Ist" )
+			formatString: #,0
+			displayFolder: Kosten
+
+		measure 'Kosten Plan' =
+				CALCULATE ( SUM ( fakt_kosten[betrag] ), fakt_kosten[szenario] = "Plan" )
+			formatString: #,0
+			displayFolder: Kosten
+
+		measure 'Kosten Forecast' =
+				CALCULATE ( SUM ( fakt_kosten[betrag] ), fakt_kosten[szenario] = "Forecast" )
+			formatString: #,0
+			displayFolder: Kosten
+
+		measure 'Kosten Plan Ist-Monate' =
+				SUMX (
+				    VALUES ( Kalender[Monatsbeginn] ),
+				    IF ( NOT ISBLANK ( [Kosten Ist] ), [Kosten Plan] )
+				)
+			formatString: #,0
+			displayFolder: Kosten
+
+		measure 'Kostenabweichung' =
+				[Kosten Ist] - [Kosten Plan Ist-Monate]
+			formatString: #,0
+			displayFolder: Kosten
+
+		measure 'Mitarbeitende Ist' =
+				CALCULATE ( SUM ( fakt_personal[anzahl_mitarbeitende] ), fakt_personal[szenario] = "Ist" )
+			formatString: #,0
+			displayFolder: Kosten
+
+		measure 'Mitarbeitende Plan' =
+				CALCULATE ( SUM ( fakt_personal[anzahl_mitarbeitende] ), fakt_personal[szenario] = "Plan" )
+			formatString: #,0
+			displayFolder: Kosten
+
+		measure 'Umlage Ist' =
+				SUMX (
+				    VALUES ( Kalender[Monatsbeginn] ),
+				    VAR Hilfskosten =
+				        CALCULATE (
+				            [Kosten Ist],
+				            REMOVEFILTERS ( dim_kostenstelle ),
+				            REMOVEFILTERS ( dim_produktgruppe ),
+				            dim_kostenstelle[ist_hilfskostenstelle] = 1
+				        )
+				    VAR MitarbeitendeAlle =
+				        CALCULATE (
+				            [Mitarbeitende Ist],
+				            REMOVEFILTERS ( dim_kostenstelle ),
+				            REMOVEFILTERS ( dim_produktgruppe ),
+				            NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] )
+				        )
+				    VAR MitarbeitendeAuswahl =
+				        CALCULATE ( [Mitarbeitende Ist], NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] ) )
+				    RETURN
+				        DIVIDE ( Hilfskosten * MitarbeitendeAuswahl, MitarbeitendeAlle )
+				)
+			formatString: #,0
+			displayFolder: Kosten
+
+		measure 'Umlage Plan' =
+				SUMX (
+				    VALUES ( Kalender[Monatsbeginn] ),
+				    VAR Hilfskosten =
+				        CALCULATE (
+				            [Kosten Plan],
+				            REMOVEFILTERS ( dim_kostenstelle ),
+				            REMOVEFILTERS ( dim_produktgruppe ),
+				            dim_kostenstelle[ist_hilfskostenstelle] = 1
+				        )
+				    VAR MitarbeitendeAlle =
+				        CALCULATE (
+				            [Mitarbeitende Plan],
+				            REMOVEFILTERS ( dim_kostenstelle ),
+				            REMOVEFILTERS ( dim_produktgruppe ),
+				            NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] )
+				        )
+				    VAR MitarbeitendeAuswahl =
+				        CALCULATE ( [Mitarbeitende Plan], NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] ) )
+				    RETURN
+				        DIVIDE ( Hilfskosten * MitarbeitendeAuswahl, MitarbeitendeAlle )
+				)
+			formatString: #,0
+			displayFolder: Kosten
+
+		measure 'Variable Kosten Ist' =
+				CALCULATE ( [Kosten Ist], dim_konto[variabel_oder_fix] = "variabel" )
+			formatString: #,0
+			displayFolder: Deckungsbeitrag
+
+		measure 'Variable Kosten Plan' =
+				CALCULATE ( [Kosten Plan], dim_konto[variabel_oder_fix] = "variabel" )
+			formatString: #,0
+			displayFolder: Deckungsbeitrag
+
+		measure 'DB I' =
+				[Umsatz Ist] - [Variable Kosten Ist]
+			formatString: #,0
+			displayFolder: Deckungsbeitrag
+
+		measure 'DB I Plan' =
+				[Umsatz Plan] - [Variable Kosten Plan]
+			formatString: #,0
+			displayFolder: Deckungsbeitrag
+
+		measure 'Fixe Kosten Fertigung Ist' =
+				CALCULATE (
+				    [Kosten Ist],
+				    dim_konto[variabel_oder_fix] = "fix",
+				    NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] )
+				)
+			formatString: #,0
+			displayFolder: Deckungsbeitrag
+
+		measure 'Fixe Kosten Fertigung Plan' =
+				CALCULATE (
+				    [Kosten Plan],
+				    dim_konto[variabel_oder_fix] = "fix",
+				    NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] )
+				)
+			formatString: #,0
+			displayFolder: Deckungsbeitrag
+
+		measure 'DB II' =
+				[DB I] - [Fixe Kosten Fertigung Ist] - [Umlage Ist]
+			formatString: #,0
+			displayFolder: Deckungsbeitrag
+
+		measure 'DB II Plan' =
+				[DB I Plan] - [Fixe Kosten Fertigung Plan] - [Umlage Plan]
+			formatString: #,0
+			displayFolder: Deckungsbeitrag
+
+		measure 'DB-Marge %' =
+				DIVIDE ( [DB I], [Umsatz Ist] )
+			formatString: 0.0 %
+			displayFolder: Deckungsbeitrag
+
+		measure 'DB-Marge Plan %' =
+				DIVIDE ( [DB I Plan], [Umsatz Plan] )
+			formatString: 0.0 %
+			displayFolder: Deckungsbeitrag
+
+		measure 'EBIT' =
+				CALCULATE (
+				    [Umsatz Ist] - [Kosten Ist],
+				    REMOVEFILTERS ( dim_produktgruppe ),
+				    REMOVEFILTERS ( dim_kostenstelle )
+				)
+			formatString: #,0
+			displayFolder: Ergebnis und Kennzahlen
+
+		measure 'EBIT Plan' =
+				CALCULATE (
+				    [Umsatz Plan] - [Kosten Plan],
+				    REMOVEFILTERS ( dim_produktgruppe ),
+				    REMOVEFILTERS ( dim_kostenstelle )
+				)
+			formatString: #,0
+			displayFolder: Ergebnis und Kennzahlen
+
+		measure 'EBIT Forecast' =
+				CALCULATE (
+				    [Umsatz Forecast] - [Kosten Forecast],
+				    REMOVEFILTERS ( dim_produktgruppe ),
+				    REMOVEFILTERS ( dim_kostenstelle )
+				)
+			formatString: #,0
+			displayFolder: Ergebnis und Kennzahlen
+
+		measure 'EBIT Vorjahr' =
+				CALCULATE ( [EBIT], SAMEPERIODLASTYEAR ( Kalender[Date] ) )
+			formatString: #,0
+			displayFolder: Ergebnis und Kennzahlen
+
+		measure 'EBIT-Marge %' =
+				DIVIDE ( [EBIT], CALCULATE ( [Umsatz Ist], REMOVEFILTERS ( dim_produktgruppe ) ) )
+			formatString: 0.0 %
+			displayFolder: Ergebnis und Kennzahlen
+
+		measure 'EBIT-Marge Plan %' =
+				DIVIDE ( [EBIT Plan], CALCULATE ( [Umsatz Plan], REMOVEFILTERS ( dim_produktgruppe ) ) )
+			formatString: 0.0 %
+			displayFolder: Ergebnis und Kennzahlen
+
+		measure 'Materialquote %' =
+				DIVIDE (
+				    CALCULATE ( [Kosten Ist], dim_konto[kontogruppe] = "Material" ),
+				    [Umsatz Ist]
+				)
+			formatString: 0.0 %
+			displayFolder: Ergebnis und Kennzahlen
+
+		measure 'Personalquote %' =
+				DIVIDE (
+				    CALCULATE ( [Kosten Ist], dim_konto[kontogruppe] = "Personal" ),
+				    [Umsatz Ist]
+				)
+			formatString: 0.0 %
+			displayFolder: Ergebnis und Kennzahlen
+
+		measure 'Umsatz je Kopf p. a.' =
+				VAR Monate =
+				    FILTER ( VALUES ( Kalender[Monatsbeginn] ), NOT ISBLANK ( [Umsatz Ist] ) )
+				VAR Koepfe =
+				    SUMX (
+				        Monate,
+				        CALCULATE (
+				            [Mitarbeitende Ist],
+				            REMOVEFILTERS ( dim_kostenstelle ),
+				            REMOVEFILTERS ( dim_produktgruppe )
+				        )
+				    )
+				RETURN
+				    DIVIDE ( SUMX ( Monate, [Umsatz Ist] ) * 12, Koepfe )
+			formatString: #,0
+			displayFolder: Ergebnis und Kennzahlen
+
+		measure 'Wasserfall Wert' =
+				SWITCH (
+				    SELECTEDVALUE ( Wasserfall[Schritt] ),
+				    "1 Preis", [Preisabweichung],
+				    "2 Volumen", [Volumenabweichung],
+				    "3 Mix", [Mixabweichung]
+				)
+			formatString: #,0
+			displayFolder: Abweichungsanalyse

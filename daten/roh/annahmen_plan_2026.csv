@@ -1,0 +1,79 @@
+parameter,schluessel,wert,einheit,beschreibung
+Jahresmenge_2025,1,190000.0,Stück,Plan-Menge 2025 Präzisionsteile
+Preis_2025,1,100.0,Euro je Stück,Plan-Preis 2025 Präzisionsteile
+Material_je_Stueck,1,50.0,Euro je Stück,Plan-Materialkosten 2026 Präzisionsteile
+Alu_Anteil,1,0.7,Anteil,Anteil Aluminium am Material Präzisionsteile
+Energie_je_Stueck,1,4.0,Euro je Stück,Plan-Energiekosten 2026 Präzisionsteile
+Jahresmenge_2025,2,63000.0,Stück,Plan-Menge 2025 Baugruppen
+Preis_2025,2,250.0,Euro je Stück,Plan-Preis 2025 Baugruppen
+Material_je_Stueck,2,115.0,Euro je Stück,Plan-Materialkosten 2026 Baugruppen
+Alu_Anteil,2,0.3,Anteil,Anteil Aluminium am Material Baugruppen
+Energie_je_Stueck,2,8.0,Euro je Stück,Plan-Energiekosten 2026 Baugruppen
+Jahresmenge_2025,3,177000.0,Stück,Plan-Menge 2025 Ersatzteile
+Preis_2025,3,50.0,Euro je Stück,Plan-Preis 2025 Ersatzteile
+Material_je_Stueck,3,17.0,Euro je Stück,Plan-Materialkosten 2026 Ersatzteile
+Alu_Anteil,3,0.1,Anteil,Anteil Aluminium am Material Ersatzteile
+Energie_je_Stueck,3,0.5,Euro je Stück,Plan-Energiekosten 2026 Ersatzteile
+Mengenwachstum,,0.04,Anteil,Mengenwachstum Plan 2026 gegen 2025
+Preissteigerung,,0.02,Anteil,Preissteigerung Plan 2026 gegen 2025
+Tarif_2026,,0.03,Anteil,Geplante Tarifsteigerung 2026
+Alu_Aufschlag,,0.12,Anteil,Aufschlag Aluminium seit April 2026 (Ist)
+Saisonfaktor,1,1.0,Faktor,Januar
+Saisonfaktor,2,1.0,Faktor,Februar
+Saisonfaktor,3,1.0,Faktor,März
+Saisonfaktor,4,1.0,Faktor,April
+Saisonfaktor,5,1.0,Faktor,Mai
+Saisonfaktor,6,1.0,Faktor,Juni
+Saisonfaktor,7,1.0,Faktor,Juli
+Saisonfaktor,8,0.85,Faktor,August
+Saisonfaktor,9,1.0,Faktor,September
+Saisonfaktor,10,1.0,Faktor,Oktober
+Saisonfaktor,11,1.0,Faktor,November
+Saisonfaktor,12,0.8,Faktor,Dezember
+Mitarbeitende_Plan,100,70.0,Anzahl,Plan-Mitarbeitende Kostenstelle 100
+Personalkosten_2025,100,4600.0,Euro je MA und Monat,Personalkosten 2025 Kostenstelle 100
+Abschreibung,100,52000.0,Euro je Monat,Abschreibung Kostenstelle 100
+Sonstiges,100,60000.0,Euro je Monat,Sonstige Kosten Kostenstelle 100
+Mitarbeitende_Plan,110,55.0,Anzahl,Plan-Mitarbeitende Kostenstelle 110
+Personalkosten_2025,110,4600.0,Euro je MA und Monat,Personalkosten 2025 Kostenstelle 110
+Abschreibung,110,38000.0,Euro je Monat,Abschreibung Kostenstelle 110
+Sonstiges,110,50000.0,Euro je Monat,Sonstige Kosten Kostenstelle 110
+Mitarbeitende_Plan,120,25.0,Anzahl,Plan-Mitarbeitende Kostenstelle 120
+Personalkosten_2025,120,4600.0,Euro je MA und Monat,Personalkosten 2025 Kostenstelle 120
+Abschreibung,120,9000.0,Euro je Monat,Abschreibung Kostenstelle 120
+Sonstiges,120,30000.0,Euro je Monat,Sonstige Kosten Kostenstelle 120
+Mitarbeitende_Plan,200,10.0,Anzahl,Plan-Mitarbeitende Kostenstelle 200
+Personalkosten_2025,200,5200.0,Euro je MA und Monat,Personalkosten 2025 Kostenstelle 200
+Abschreibung,200,2000.0,Euro je Monat,Abschreibung Kostenstelle 200
+Sonstiges,200,12000.0,Euro je Monat,Sonstige Kosten Kostenstelle 200
+Mitarbeitende_Plan,210,15.0,Anzahl,Plan-Mitarbeitende Kostenstelle 210
+Personalkosten_2025,210,5000.0,Euro je MA und Monat,Personalkosten 2025 Kostenstelle 210
+Abschreibung,210,4000.0,Euro je Monat,Abschreibung Kostenstelle 210
+Sonstiges,210,15000.0,Euro je Monat,Sonstige Kosten Kostenstelle 210
+Mitarbeitende_Plan,220,15.0,Anzahl,Plan-Mitarbeitende Kostenstelle 220
+Personalkosten_2025,220,4800.0,Euro je MA und Monat,Personalkosten 2025 Kostenstelle 220
+Abschreibung,220,8000.0,Euro je Monat,Abschreibung Kostenstelle 220
+Sonstiges,220,20000.0,Euro je Monat,Sonstige Kosten Kostenstelle 220
+Mitarbeitende_Plan,300,15.0,Anzahl,Plan-Mitarbeitende Kostenstelle 300
+Personalkosten_2025,300,5600.0,Euro je MA und Monat,Personalkosten 2025 Kostenstelle 300
+Abschreibung,300,1500.0,Euro je Monat,Abschreibung Kostenstelle 300
+Sonstiges,300,45000.0,Euro je Monat,Sonstige Kosten Kostenstelle 300
+Mitarbeitende_Plan,310,12.0,Anzahl,Plan-Mitarbeitende Kostenstelle 310
+Personalkosten_2025,310,5800.0,Euro je MA und Monat,Personalkosten 2025 Kostenstelle 310
+Abschreibung,310,1500.0,Euro je Monat,Abschreibung Kostenstelle 310
+Sonstiges,310,40000.0,Euro je Monat,Sonstige Kosten Kostenstelle 310
+Mitarbeitende_Plan,400,18.0,Anzahl,Plan-Mitarbeitende Kostenstelle 400
+Personalkosten_2025,400,6500.0,Euro je MA und Monat,Personalkosten 2025 Kostenstelle 400
+Abschreibung,400,12000.0,Euro je Monat,Abschreibung Kostenstelle 400
+Sonstiges,400,50000.0,Euro je Monat,Sonstige Kosten Kostenstelle 400
+Mitarbeitende_Plan,410,10.0,Anzahl,Plan-Mitarbeitende Kostenstelle 410
+Personalkosten_2025,410,5600.0,Euro je MA und Monat,Personalkosten 2025 Kostenstelle 410
+Abschreibung,410,3000.0,Euro je Monat,Abschreibung Kostenstelle 410
+Sonstiges,410,20000.0,Euro je Monat,Sonstige Kosten Kostenstelle 410
+Fremdinstandhaltung,220,30000.0,Euro je Monat,Fremdinstandhaltung Kostenstelle 220
+Szenario_Umsatz,Basis,1.0,Faktor,Umsatzfaktor Szenario Basis
+Szenario_Material,Basis,1.0,Faktor,Materialfaktor Szenario Basis
+Szenario_Umsatz,Gut,1.03,Faktor,Umsatzfaktor Szenario Gut
+Szenario_Material,Gut,0.98,Faktor,Materialfaktor Szenario Gut
+Szenario_Umsatz,Schlecht,0.95,Faktor,Umsatzfaktor Szenario Schlecht
+Szenario_Material,Schlecht,1.05,Faktor,Materialfaktor Szenario Schlecht

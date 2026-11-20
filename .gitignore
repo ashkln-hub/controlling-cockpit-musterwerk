@@ -1,0 +1,19 @@
+# Nicht ins Repo: Abschlussbericht des Baus (nur für die Übergabe)
+ABSCHLUSSBERICHT.md
+
+# Lokales Prüfskript, nicht ins Repo
+python/04_textpruefung.py
+
+# Python
+__pycache__/
+*.pyc
+
+# Temporäre Dateien von Excel und Betriebssystem
+~$*.xlsx
+.DS_Store
+Thumbs.db
+
+# daten/controlling.db bleibt im Repo, die Datei ist klein
+
+# Sicherungskopien vor Änderungen, nicht ins Repo
+_archiv/

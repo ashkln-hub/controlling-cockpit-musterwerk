@@ -1,0 +1,168 @@
+Prüfprotokoll Controlling-Projekt Musterwerk Leinetal GmbH (fiktiv)
+Alle Daten sind fiktiv und mit Python erzeugt.
+
+### Rohdaten (Lauf 20.11.2026 01:21)
+python/02_pruefungen.py
+OK           Umsatz 2026 Ist plus Forecast zwischen 40 und 50 Mio. Euro (46,166,419 Euro)
+OK           Keine negativen Mengen (kleinste Menge 0)
+OK           Keine negativen Kosten (kleinster Betrag 1500)
+OK           Großkunden zwischen 38 und 42 % Umsatz 2026 (38.9%)
+OK           Plan-Umsatz je Monat gleich Rechnung aus Annahmen (größte Differenz 0.00 Euro)
+OK           Plan-Kosten je Monat gleich Rechnung aus Annahmen (größte Differenz 0.00 Euro)
+OK           Preis plus Volumen plus Mix gleich Gesamtabweichung (größte Differenz 0.0000 Euro)
+OK           Forecast nur November und Dezember 2026 (2026-11-01, 2026-12-01)
+OK           Annahmen im Excel gleich Annahmen aus Python (0 abweichende Werte)
+Fehler: 0
+
+### SQL (Lauf 20.11.2026 01:16)
+sql/99_pruefungen.sql gegen daten/controlling.db
+OK       1 Summe fakt_umsatz gleich Summe v_soll_ist (Plan, Ist, Forecast) (Differenzen 0 / 0 / 0)
+OK       2 Preis plus Volumen plus Mix gleich Gesamtabweichung (größte Differenz 0.0)
+OK       3 BAB-Umlage summiert je Monat und Szenario auf null (größte Abweichung von null 0.0)
+OK       4 Endkosten im BAB gleich gebuchte Kosten (Differenz 0.0)
+OK       5 EBIT gleich Summe DB II minus Kosten 200, 300, 310, 400, 410 (größte Differenz 0.0)
+OK       6 Umsatz in v_kpi gleich Umsatz in v_deckungsbeitrag (Differenz 0)
+OK       7 Keine verletzten Fremdschlüssel (0 Verstöße)
+OK       8 Keine Ist-Werte nach Oktober 2026 (0 Zeilen)
+Fehler: 0
+
+### SQL-Kommandozeile (Lauf 16.11.2026 12:30)
+sqlite3 3.45.1: 01_tabellen.sql, 02_laden.sql (.import), 03 bis 07 und 99_pruefungen.sql nacheinander ausgeführt
+fakt_umsatz|2880
+fakt_kosten|1920
+fakt_personal|480
+dim_konto | 8
+1 Summe fakt_umsatz gleich Summe v_soll_ist (Plan, Ist, Forecast) | OK | Differenzen 0 / 0 / 0
+2 Preis plus Volumen plus Mix gleich Gesamtabweichung | OK | größte Differenz 0.0
+3 BAB-Umlage summiert je Monat und Szenario auf null | OK | größte Abweichung von null 0.0
+4 Endkosten im BAB gleich gebuchte Kosten | OK | Differenz 0.0
+5 EBIT gleich Summe DB II minus Kosten 200, 300, 310, 400, 410 | OK | größte Differenz 0.0
+6 Umsatz in v_kpi gleich Umsatz in v_deckungsbeitrag | OK | Differenz 0
+7 Keine verletzten Fremdschlüssel | OK | 0 Verstöße
+8 Keine Ist-Werte nach Oktober 2026 | OK | 0 Zeilen
+
+### Excel (Lauf 20.11.2026 01:18)
+Datei: Controlling_Modell_Musterwerk.xlsx
+Quelle      Monat   Größe             SQL   Excel/Bericht   Differenz  Ergebnis
+Excel Plan      1  Umsatz       3,969,993       3,969,993        0.00  OK
+Excel Plan      1    DB I       2,085,829       2,085,829        0.00  OK
+Excel Plan      1    EBIT         330,761         330,761        0.00  OK
+Excel Plan      6  Umsatz       3,969,993       3,969,993        0.00  OK
+Excel Plan      6    DB I       2,085,829       2,085,829        0.00  OK
+Excel Plan      6    EBIT         330,761         330,761        0.00  OK
+Excel Plan     10  Umsatz       3,969,993       3,969,993        0.00  OK
+Excel Plan     10    DB I       2,085,829       2,085,829        0.00  OK
+Excel Plan     10    EBIT         330,761         330,761        0.00  OK
+Excel Ist       1  Umsatz       3,990,597       3,990,597        0.00  OK
+Excel Ist       1    DB I       2,107,095       2,107,095        0.00  OK
+Excel Ist       1    EBIT         339,417         339,417        0.00  OK
+Excel Ist       6  Umsatz       3,973,155       3,973,155        0.00  OK
+Excel Ist       6    DB I       2,004,856       2,004,856        0.00  OK
+Excel Ist       6    EBIT        -145,387        -145,387        0.00  OK
+Excel Ist      10  Umsatz       4,002,646       4,002,646        0.00  OK
+Excel Ist      10    DB I       2,026,952       2,026,952        0.00  OK
+Excel Ist      10    EBIT         236,074         236,074        0.00  OK
+Bericht       Okt  Umsatz         4,003T€         4,003T€        0.35  OK
+Bericht       YTD  Umsatz        38,942T€        38,942T€        0.25  OK
+Bericht       Okt    DB I         2,027T€         2,027T€        0.05  OK
+Bericht       YTD    DB I        19,970T€        19,970T€        0.10  OK
+Bericht       Okt    EBIT           236T€           236T€       -0.07  OK
+Bericht       YTD    EBIT         1,814T€         1,814T€       -0.31  OK
+Excel YTD           Preis         123,303         123,303        0.00  OK
+Excel YTD         Volumen        -154,202        -154,202       -0.00  OK
+Excel YTD             Mix        -131,704        -131,704       -0.00  OK
+Excel YTD          Gesamt        -162,603        -162,603        0.00  OK
+Deckblatt Gesamtergebnis der Kontrollzellen: Alle Kontrollen OK
+Fehler: 0
+
+### Bericht (Lauf 20.11.2026 01:18)
+PDF-Seiten: 1 (OK)
+Stichprobe für den Abgleich mit SQL und Excel (aus v_kpi, Szenario Ist):
+  Januar   Umsatz    3,990,597  DB I    2,107,095  EBIT      339,417
+  Juni     Umsatz    3,973,155  DB I    2,004,856  EBIT     -145,387
+  Oktober  Umsatz    4,002,646  DB I    2,026,952  EBIT      236,074
+EBIT-Brücke YTD (Plan zu Ist):
+  Plan    2,994,695
+  E1       -647,595  dauerhaft            Aluminium seit April rund 12 % teurer
+  E6       -348,862  einmalig             Ungeplante Maschinenreparatur im Juni
+  E2       -255,896  dauerhaft            Tarifabschluss ab Mai höher als geplant
+  E3       -165,184  verschoben nach 2027 Kunde 01 verschiebt Baugruppen-Auftrag aus August
+  E4        123,303  dauerhaft            Preiserhöhung Ersatzteile seit Juli
+  E5         94,793  dauerhaft            Energie seit März günstiger
+  Rest       19,056  Sonstige Effekte (Menge, kleinere Abweichungen)
+  Ist     1,814,310
+Brücke Oktober schließt auf EBIT Ist: OK
+Brücke YTD schließt auf EBIT Ist: OK
+Fehler: 0
+
+### Textprüfung (Lauf 20.11.2026 01:21)
+ÜBERSPRUNGEN  .gitattributes (Binärdatei)
+OK            .gitignore
+OK            bericht/Monatsbericht_2026-10.md
+ÜBERSPRUNGEN  bericht/Monatsbericht_2026-10.pdf (Binärdatei)
+OK            bilder/.gitkeep
+ÜBERSPRUNGEN  bilder/abweichungen.png (Binärdatei)
+ÜBERSPRUNGEN  bilder/soll_ist.png (Binärdatei)
+ÜBERSPRUNGEN  bilder/uebersicht.png (Binärdatei)
+ÜBERSPRUNGEN  daten/controlling.db (Binärdatei)
+OK            daten/pruefprotokoll.txt
+OK            daten/roh/annahmen_plan_2026.csv
+OK            daten/roh/dim_datum.csv
+OK            daten/roh/dim_konto.csv
+OK            daten/roh/dim_kostenstelle.csv
+OK            daten/roh/dim_kunde.csv
+OK            daten/roh/dim_produktgruppe.csv
+OK            daten/roh/fakt_kosten.csv
+OK            daten/roh/fakt_personal.csv
+OK            daten/roh/fakt_umsatz.csv
+OK            excel/Controlling_Modell_Musterwerk.xlsx
+OK            powerbi/anleitung_power_bi.md
+ÜBERSPRUNGEN  powerbi/Controlling_Cockpit_Musterwerk.pbix (Binärdatei)
+OK            powerbi/measures.dax
+OK            powerbi/measures_abfrage.dax
+OK            powerbi/measures_tmdl.tmdl
+ÜBERSPRUNGEN  powerbi/modell.png (Binärdatei)
+OK            python/01_daten_erzeugen.py
+OK            python/02_pruefungen.py
+OK            python/03_bericht.py
+OK            python/05_datenbank_aufbauen.py
+OK            python/06_excel_erstellen.py
+OK            python/07_excel_abgleich.py
+OK            python/08_modellbild.py
+OK            python/protokoll.py
+OK            README.md
+OK            requirements.txt
+OK            sql/01_tabellen.sql
+OK            sql/02_laden.sql
+OK            sql/03_soll_ist.sql
+OK            sql/04_deckungsbeitrag.sql
+OK            sql/05_kostenstellen.sql
+OK            sql/06_abweichungen.sql
+OK            sql/07_kpi.sql
+OK            sql/08_ursachenanalyse.sql
+OK            sql/99_pruefungen.sql
+OK            README.md (Hinweis fiktive Daten vorhanden)
+OK            bericht/Monatsbericht_2026-10.md (Hinweis fiktive Daten vorhanden)
+Fehler: 0
+
+### Power BI (Lauf 19.11.2026 21:03)
+Power BI Desktop, Datei powerbi/Controlling_Cockpit_Musterwerk.pbix, Werte am 19.11.2026 in Power BI abgelesen
+Prüfabfrage powerbi/measures_abfrage.dax und Abfrage gegen die Measures im Modell
+Größe                              SQL/Excel        Power BI   Ergebnis
+Umsatz Ist Oktober 2026            4,002,646       4,002,646   OK
+EBIT Oktober 2026                    236,074         236,074   OK
+EBIT Juni 2026                      -145,387        -145,387   OK
+Umsatz Ist YTD Oktober 2026       38,941,749      38,941,749   OK
+Umsatz Plan YTD Oktober 2026      39,104,352      39,104,352   OK
+EBIT YTD Oktober 2026              1,814,310       1,814,310   OK
+Preisabweichung YTD                  123,303         123,303   OK
+Volumenabweichung YTD               -154,202        -154,202   OK
+Mixabweichung YTD                   -131,704        -131,704   OK
+Kontrolle Abweichung                       0               0   OK
+Berichtsseiten
+DB I Januar bis Oktober 2026      19,969,895      19,969,895   OK
+DB II Januar bis Oktober 2026      7,632,375       7,632,375   OK
+Kosten Plan Januar bis Oktober    36,109,657      36,109,657   OK
+Kosten Ist Januar bis Oktober     37,127,439      37,127,439   OK
+Kostenabweichung                   1,017,782       1,017,782   OK
+Fehler: 0

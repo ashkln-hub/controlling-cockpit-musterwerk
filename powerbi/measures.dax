@@ -1,0 +1,387 @@
+// Measures für das Controlling-Cockpit der Musterwerk Leinetal GmbH (fiktiv)
+// Alle Daten sind fiktiv. Einfügen in Power BI Desktop über Neues Measure in der Tabelle Kennzahlen.
+// Trennzeichen: Komma (Einstellung DAX-Trennzeichen "Empfohlen"). Die Schritte stehen in anleitung_power_bi.md.
+
+
+// ===== Datumstabelle (als berechnete Tabelle anlegen, nicht als Measure) =====
+
+Kalender =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2025, 1, 1 ), DATE ( 2026, 12, 31 ) ),
+    "Jahr", YEAR ( [Date] ),
+    "Monat", MONTH ( [Date] ),
+    "Monatsbeginn", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+    "Monatsname", FORMAT ( [Date], "MMM" )
+)
+
+
+// ===== Basiswerte Umsatz und Menge =====
+
+// Umsatz im Szenario Ist.
+// Grundlage für fast alle anderen Measures.
+Umsatz Ist =
+CALCULATE ( SUM ( fakt_umsatz[umsatz] ), fakt_umsatz[szenario] = "Ist" )
+
+// Umsatz im Szenario Plan.
+// Der Plan liegt für alle 24 Monate vor.
+Umsatz Plan =
+CALCULATE ( SUM ( fakt_umsatz[umsatz] ), fakt_umsatz[szenario] = "Plan" )
+
+// Umsatz im Szenario Forecast.
+// Nur November und Dezember 2026 haben Werte.
+Umsatz Forecast =
+CALCULATE ( SUM ( fakt_umsatz[umsatz] ), fakt_umsatz[szenario] = "Forecast" )
+
+// Ist bis Oktober plus Forecast ab November.
+// Zeigt die erwartete Jahressumme 2026.
+Umsatz Ist und Forecast =
+[Umsatz Ist] + [Umsatz Forecast]
+
+// Verkaufte Menge im Szenario Ist.
+// Wird für Preis, Volumen und Mix gebraucht.
+Menge Ist =
+CALCULATE ( SUM ( fakt_umsatz[menge] ), fakt_umsatz[szenario] = "Ist" )
+
+// Geplante Menge.
+// Wird für Preis, Volumen und Mix gebraucht.
+Menge Plan =
+CALCULATE ( SUM ( fakt_umsatz[menge] ), fakt_umsatz[szenario] = "Plan" )
+
+
+// ===== Soll-Ist =====
+
+// Plan-Umsatz nur in Monaten, für die es schon Ist-Werte gibt.
+// So vergleicht man Ist und Plan über denselben Zeitraum.
+Umsatz Plan Ist-Monate =
+SUMX (
+    VALUES ( Kalender[Monatsbeginn] ),
+    IF ( NOT ISBLANK ( [Umsatz Ist] ), [Umsatz Plan] )
+)
+
+// Ist minus Plan.
+// Positiv heißt besser als Plan.
+Abweichung absolut =
+IF ( NOT ISBLANK ( [Umsatz Ist] ), [Umsatz Ist] - [Umsatz Plan Ist-Monate] )
+
+// Abweichung im Verhältnis zum Plan.
+// DIVIDE verhindert eine Division durch null.
+Abweichung % =
+DIVIDE ( [Abweichung absolut], [Umsatz Plan Ist-Monate] )
+
+// Kumulierter Ist-Umsatz seit Jahresbeginn.
+// TOTALYTD braucht die markierte Datumstabelle Kalender.
+Umsatz Ist YTD =
+TOTALYTD ( [Umsatz Ist], Kalender[Date] )
+
+// Kumulierter Plan-Umsatz seit Jahresbeginn.
+// Gegenstück zu Umsatz Ist YTD.
+Umsatz Plan YTD =
+TOTALYTD ( [Umsatz Plan], Kalender[Date] )
+
+// Ist-Umsatz im gleichen Zeitraum des Vorjahres.
+// SAMEPERIODLASTYEAR verschiebt den Filter um genau ein Jahr.
+Umsatz Vorjahr =
+CALCULATE ( [Umsatz Ist], SAMEPERIODLASTYEAR ( Kalender[Date] ) )
+
+// Veränderung gegen Vorjahr in Prozent.
+// Nur sinnvoll in Monaten mit Ist-Werten.
+Umsatz gegen Vorjahr % =
+DIVIDE ( [Umsatz Ist] - [Umsatz Vorjahr], [Umsatz Vorjahr] )
+
+
+// ===== Abweichungsanalyse Preis, Volumen, Mix =====
+
+// Preisabweichung: Summe aus (Ist-Preis minus Plan-Preis) mal Ist-Menge je Produktgruppe.
+// Wird je Monat gerechnet und dann addiert, so wie in SQL und Excel.
+Preisabweichung =
+SUMX (
+    VALUES ( Kalender[Monatsbeginn] ),
+    IF (
+        [Menge Ist] > 0,
+        SUMX (
+            VALUES ( dim_produktgruppe[produktgruppe_id] ),
+            VAR MengeIst = [Menge Ist]
+            VAR PreisIst = DIVIDE ( [Umsatz Ist], MengeIst )
+            VAR PreisPlan = DIVIDE ( [Umsatz Plan], [Menge Plan] )
+            RETURN ( PreisIst - PreisPlan ) * MengeIst
+        )
+    )
+)
+
+// Volumenabweichung: (Ist-Menge gesamt minus Plan-Menge gesamt) mal Plan-Durchschnittspreis.
+// Zeigt, wie viel Umsatz allein durch mehr oder weniger Stück entsteht.
+Volumenabweichung =
+SUMX (
+    VALUES ( Kalender[Monatsbeginn] ),
+    IF (
+        [Menge Ist] > 0,
+        ( [Menge Ist] - [Menge Plan] ) * DIVIDE ( [Umsatz Plan], [Menge Plan] )
+    )
+)
+
+// Mixabweichung: Wirkung der veränderten Zusammensetzung der Produktgruppen.
+// Summe aus (Ist-Anteil minus Plan-Anteil) mal Ist-Menge gesamt mal (Plan-Preis minus Plan-Durchschnittspreis).
+Mixabweichung =
+SUMX (
+    VALUES ( Kalender[Monatsbeginn] ),
+    VAR MengeIstGesamt = [Menge Ist]
+    VAR MengePlanGesamt = [Menge Plan]
+    VAR Durchschnittspreis = DIVIDE ( [Umsatz Plan], MengePlanGesamt )
+    RETURN
+        IF (
+            MengeIstGesamt > 0,
+            SUMX (
+                VALUES ( dim_produktgruppe[produktgruppe_id] ),
+                ( DIVIDE ( [Menge Ist], MengeIstGesamt ) - DIVIDE ( [Menge Plan], MengePlanGesamt ) )
+                    * MengeIstGesamt
+                    * ( DIVIDE ( [Umsatz Plan], [Menge Plan] ) - Durchschnittspreis )
+            )
+        )
+)
+
+// Gesamtabweichung Umsatz in Monaten mit Ist-Werten.
+// Muss gleich Preisabweichung plus Volumenabweichung plus Mixabweichung sein.
+Umsatzabweichung gesamt =
+SUMX (
+    VALUES ( Kalender[Monatsbeginn] ),
+    IF ( [Menge Ist] > 0, [Umsatz Ist] - [Umsatz Plan] )
+)
+
+// Kontrolle für die Seite Abweichungen. Ergebnis muss 0 sein.
+// ROUND entfernt winzige Rundungsreste der Gleitkommarechnung, sonst zeigt die Karte minus 0.
+Kontrolle Abweichung =
+ROUND ( [Preisabweichung] + [Volumenabweichung] + [Mixabweichung] - [Umsatzabweichung gesamt], 2 )
+
+
+// ===== Kosten =====
+
+// Kosten im Szenario Ist.
+// Filterbar nach Kostenstelle, Konto und Kontogruppe.
+Kosten Ist =
+CALCULATE ( SUM ( fakt_kosten[betrag] ), fakt_kosten[szenario] = "Ist" )
+
+// Kosten im Szenario Plan.
+// Filterbar nach Kostenstelle, Konto und Kontogruppe.
+Kosten Plan =
+CALCULATE ( SUM ( fakt_kosten[betrag] ), fakt_kosten[szenario] = "Plan" )
+
+// Kosten im Szenario Forecast.
+// Nur November und Dezember 2026.
+Kosten Forecast =
+CALCULATE ( SUM ( fakt_kosten[betrag] ), fakt_kosten[szenario] = "Forecast" )
+
+// Plan-Kosten nur in Monaten mit Ist-Werten.
+// Fairer Vergleich für die Seite Kostenstellen.
+Kosten Plan Ist-Monate =
+SUMX (
+    VALUES ( Kalender[Monatsbeginn] ),
+    IF ( NOT ISBLANK ( [Kosten Ist] ), [Kosten Plan] )
+)
+
+// Kostenabweichung Ist minus Plan.
+// Positiv heißt Überschreitung, also schlechter als Plan.
+Kostenabweichung =
+[Kosten Ist] - [Kosten Plan Ist-Monate]
+
+// Mitarbeitende im Szenario Ist je Monat.
+// Über mehrere Monate nicht addieren, dafür gibt es Umsatz je Kopf p. a.
+Mitarbeitende Ist =
+CALCULATE ( SUM ( fakt_personal[anzahl_mitarbeitende] ), fakt_personal[szenario] = "Ist" )
+
+// Mitarbeitende im Szenario Plan je Monat.
+// Wird als Schlüssel für die Umlage im Plan genutzt.
+Mitarbeitende Plan =
+CALCULATE ( SUM ( fakt_personal[anzahl_mitarbeitende] ), fakt_personal[szenario] = "Plan" )
+
+
+// ===== Umlage der Hilfskostenstellen (BAB) =====
+
+// Kosten von 210 und 220 werden nach Mitarbeitenden auf 100, 110 und 120 verteilt.
+// Ergebnis ist die erhaltene Umlage der gefilterten Fertigungskostenstellen im Ist.
+Umlage Ist =
+SUMX (
+    VALUES ( Kalender[Monatsbeginn] ),
+    VAR Hilfskosten =
+        CALCULATE (
+            [Kosten Ist],
+            REMOVEFILTERS ( dim_kostenstelle ),
+            REMOVEFILTERS ( dim_produktgruppe ),
+            dim_kostenstelle[ist_hilfskostenstelle] = 1
+        )
+    VAR MitarbeitendeAlle =
+        CALCULATE (
+            [Mitarbeitende Ist],
+            REMOVEFILTERS ( dim_kostenstelle ),
+            REMOVEFILTERS ( dim_produktgruppe ),
+            NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] )
+        )
+    VAR MitarbeitendeAuswahl =
+        CALCULATE ( [Mitarbeitende Ist], NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] ) )
+    RETURN
+        DIVIDE ( Hilfskosten * MitarbeitendeAuswahl, MitarbeitendeAlle )
+)
+
+// Gleiche Umlage für den Plan.
+// Schlüssel sind die geplanten Mitarbeitenden.
+Umlage Plan =
+SUMX (
+    VALUES ( Kalender[Monatsbeginn] ),
+    VAR Hilfskosten =
+        CALCULATE (
+            [Kosten Plan],
+            REMOVEFILTERS ( dim_kostenstelle ),
+            REMOVEFILTERS ( dim_produktgruppe ),
+            dim_kostenstelle[ist_hilfskostenstelle] = 1
+        )
+    VAR MitarbeitendeAlle =
+        CALCULATE (
+            [Mitarbeitende Plan],
+            REMOVEFILTERS ( dim_kostenstelle ),
+            REMOVEFILTERS ( dim_produktgruppe ),
+            NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] )
+        )
+    VAR MitarbeitendeAuswahl =
+        CALCULATE ( [Mitarbeitende Plan], NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] ) )
+    RETURN
+        DIVIDE ( Hilfskosten * MitarbeitendeAuswahl, MitarbeitendeAlle )
+)
+
+
+// ===== Deckungsbeitrag =====
+
+// Variable Kosten im Ist (Material und Energie der Fertigung).
+// Liegen nur auf 100, 110 und 120.
+Variable Kosten Ist =
+CALCULATE ( [Kosten Ist], dim_konto[variabel_oder_fix] = "variabel" )
+
+// Variable Kosten im Plan.
+// Liegen nur auf 100, 110 und 120.
+Variable Kosten Plan =
+CALCULATE ( [Kosten Plan], dim_konto[variabel_oder_fix] = "variabel" )
+
+// DB I im Ist: Umsatz minus variable Kosten.
+// Je Produktgruppe über die Beziehung dim_produktgruppe zu dim_kostenstelle.
+DB I =
+[Umsatz Ist] - [Variable Kosten Ist]
+
+// DB I im Plan.
+// Gegenstück zu DB I.
+DB I Plan =
+[Umsatz Plan] - [Variable Kosten Plan]
+
+// Fixe Kosten der Fertigungskostenstellen im Ist, ohne Umlage.
+// Personal, Abschreibung und Sonstiges auf 100, 110 und 120.
+Fixe Kosten Fertigung Ist =
+CALCULATE (
+    [Kosten Ist],
+    dim_konto[variabel_oder_fix] = "fix",
+    NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] )
+)
+
+// Fixe Kosten der Fertigungskostenstellen im Plan, ohne Umlage.
+// Gegenstück zu Fixe Kosten Fertigung Ist.
+Fixe Kosten Fertigung Plan =
+CALCULATE (
+    [Kosten Plan],
+    dim_konto[variabel_oder_fix] = "fix",
+    NOT ISBLANK ( dim_kostenstelle[produktgruppe_id] )
+)
+
+// DB II im Ist: DB I minus fixe Kosten der Produktgruppe nach Umlage.
+// Gleiche Logik wie die View v_deckungsbeitrag.
+DB II =
+[DB I] - [Fixe Kosten Fertigung Ist] - [Umlage Ist]
+
+// DB II im Plan.
+// Gleiche Logik wie die View v_deckungsbeitrag.
+DB II Plan =
+[DB I Plan] - [Fixe Kosten Fertigung Plan] - [Umlage Plan]
+
+// DB-Marge im Ist bezogen auf DB I.
+// Anteil des Umsatzes, der nach variablen Kosten übrig bleibt.
+DB-Marge % =
+DIVIDE ( [DB I], [Umsatz Ist] )
+
+// DB-Marge im Plan bezogen auf DB I.
+// Gegenstück zu DB-Marge %.
+DB-Marge Plan % =
+DIVIDE ( [DB I Plan], [Umsatz Plan] )
+
+
+// ===== Ergebnis und Kennzahlen =====
+
+// EBIT im Ist: Umsatz minus alle Kosten des Unternehmens.
+// Filter auf Produktgruppe und Kostenstelle werden bewusst entfernt.
+EBIT =
+CALCULATE (
+    [Umsatz Ist] - [Kosten Ist],
+    REMOVEFILTERS ( dim_produktgruppe ),
+    REMOVEFILTERS ( dim_kostenstelle )
+)
+
+// EBIT im Plan.
+// Filter auf Produktgruppe und Kostenstelle werden bewusst entfernt.
+EBIT Plan =
+CALCULATE (
+    [Umsatz Plan] - [Kosten Plan],
+    REMOVEFILTERS ( dim_produktgruppe ),
+    REMOVEFILTERS ( dim_kostenstelle )
+)
+
+// EBIT im Forecast für November und Dezember.
+// Zusammen mit EBIT ergibt das die Erwartung für das Jahr.
+EBIT Forecast =
+CALCULATE (
+    [Umsatz Forecast] - [Kosten Forecast],
+    REMOVEFILTERS ( dim_produktgruppe ),
+    REMOVEFILTERS ( dim_kostenstelle )
+)
+
+// EBIT im gleichen Zeitraum des Vorjahres.
+// Vorjahr ist immer das Ist 2025.
+EBIT Vorjahr =
+CALCULATE ( [EBIT], SAMEPERIODLASTYEAR ( Kalender[Date] ) )
+
+// EBIT-Marge im Ist.
+// EBIT geteilt durch Umsatz.
+EBIT-Marge % =
+DIVIDE ( [EBIT], CALCULATE ( [Umsatz Ist], REMOVEFILTERS ( dim_produktgruppe ) ) )
+
+// EBIT-Marge im Plan.
+// EBIT Plan geteilt durch Plan-Umsatz.
+EBIT-Marge Plan % =
+DIVIDE ( [EBIT Plan], CALCULATE ( [Umsatz Plan], REMOVEFILTERS ( dim_produktgruppe ) ) )
+
+// Materialkosten im Verhältnis zum Umsatz im Ist.
+// Steigt durch den teureren Aluminiumeinkauf ab April 2026.
+Materialquote % =
+DIVIDE (
+    CALCULATE ( [Kosten Ist], dim_konto[kontogruppe] = "Material" ),
+    [Umsatz Ist]
+)
+
+// Personalkosten im Verhältnis zum Umsatz im Ist.
+// Steigt durch den höheren Tarifabschluss ab Mai 2026.
+Personalquote % =
+DIVIDE (
+    CALCULATE ( [Kosten Ist], dim_konto[kontogruppe] = "Personal" ),
+    [Umsatz Ist]
+)
+
+// Umsatz je Mitarbeitendem im Ist, auf zwölf Monate hochgerechnet, wie umsatz_je_kopf_jahr in v_kpi.
+// Basis sind Köpfe, nicht Vollzeitstellen. Bei mehreren Monaten: Umsatz geteilt durch die Summe der
+// Köpfe je Monat, mal zwölf. Das ist der Umsatz je durchschnittlichem Kopf auf ein Jahr gerechnet.
+Umsatz je Kopf p. a. =
+VAR Monate =
+    FILTER ( VALUES ( Kalender[Monatsbeginn] ), NOT ISBLANK ( [Umsatz Ist] ) )
+VAR Koepfe =
+    SUMX (
+        Monate,
+        CALCULATE (
+            [Mitarbeitende Ist],
+            REMOVEFILTERS ( dim_kostenstelle ),
+            REMOVEFILTERS ( dim_produktgruppe )
+        )
+    )
+RETURN
+    DIVIDE ( SUMX ( Monate, [Umsatz Ist] ) * 12, Koepfe )
