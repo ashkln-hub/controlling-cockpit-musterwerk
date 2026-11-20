@@ -56,10 +56,21 @@ Hypothese: Der Aluminiumpreis ist seit April um rund 12 % gestiegen. Prüfung au
 
 ## Methodik und ihre Grenzen
 
-- **Preis, Volumen und Mix auf Umsatzbasis:** Die Abweichungsanalyse (View `v_abweichungen`) nutzt die Lehrbuchformel über Stückzahlen aller Produktgruppen. Der Mixeffekt gewichtet die Gruppen nach ihrem Preis. Er gewichtet damit den Umsatz, nicht den Deckungsbeitrag. Eine Verschiebung zu Baugruppen sieht deshalb besser aus, als sie für das Ergebnis ist. Der nächste Ausbau ist dieselbe Rechnung auf Basis DB I je Stück, mit den vorhandenen Daten möglich.
+- **Preis, Volumen und Mix auf Umsatzbasis:** Die Abweichungsanalyse (View `v_abweichungen`) nutzt die Lehrbuchformel über Stückzahlen aller Produktgruppen. Der Mixeffekt gewichtet die Gruppen nach ihrem Preis. Er gewichtet damit den Umsatz, nicht den Deckungsbeitrag. Eine Verschiebung zu Baugruppen sieht deshalb besser aus, als sie für das Ergebnis ist. [sql/09_abweichungen_db.sql](sql/09_abweichungen_db.sql) rechnet dieselbe Zerlegung auf Basis DB I je Stück und trennt dazu die Kostenabweichung ab (Januar bis Oktober 2026):
+
+  | Abweichung | Umsatzbasis | DB-Basis |
+  |---|---|---|
+  | Preis | plus 123 T€ | plus 123 T€ |
+  | Volumen | minus 154 T€ | minus 81 T€ |
+  | Mix | minus 132 T€ | minus 67 T€ |
+  | Variable Kosten je Stück (E1, E5) | | minus 551 T€ |
+  | Summe | minus 163 T€ Umsatz | minus 575 T€ DB I |
+
+  Auf DB-Basis kostet der Mix nur halb so viel wie die Umsatzsicht zeigt, fast alles davon bei den Baugruppen (verschobener Auftrag). Das eigentliche Ergebnisproblem sind die variablen Kosten je Stück, also Aluminium. Die Abfrage ist eine Ergänzung, Excel und Power BI rechnen weiter auf Umsatzbasis.
 - **Kostenabweichungen je Stück:** E1 und E5 sind Stückkostenabweichungen: Ist-Kosten minus Ist-Menge mal Plan-Kosten je Stück. Preis- und Verbrauchsabweichung stecken darin zusammen. Sie zu trennen braucht Mengen in kg und Preise je kg, die das Modell nicht hat. Dafür müsste `01_daten_erzeugen.py` eine Spalte Verbrauch je Stück bekommen.
 - **EBIT-Brücke:** Weil E1 und E5 je Stück gerechnet sind, fehlen in der Ereignissicht die Mengeneffekte auf die Kosten und zufällige Schwankungen. Die Brücke zeigt sie als eigene Zeile Sonstige Effekte, damit sie genau schließt. E3 ist die entgangene Menge von Kunde 01 mal Plan-DB I je Stück. Die ganze DB-Abweichung der Baugruppen im August würde Aluminium (E1) und Energie (E5) doppelt zählen. Personal ist wie üblich in Satz und Menge getrennt: Mengeneffekt = (Ist-Köpfe minus Plan-Köpfe) mal Plan-Kosten je Kopf, Satzeffekt = Rest. E2 ist nur der Satzeffekt ab Mai. Das Prüfprotokoll prüft für Oktober und YTD, dass die Brücke schließt.
 - **Vorzeichen:** Bei Umsatz, DB und EBIT heißt eine positive Abweichung besser als Plan, bei Kosten heißt sie Mehrkosten. Im Dashboard steht das im Untertitel der Visuals mit Abweichungen.
+- **Umlageschlüssel Instandhaltung:** Qualitätssicherung (210) und Instandhaltung (220) werden nach Köpfen auf die Fertigung (100, 110, 120) umgelegt, also rund 47, 37 und 17 %. Für die Qualitätssicherung ist das vertretbar, für die Instandhaltung nicht: Sie hängt an den Maschinen, nicht an den Köpfen. Im Juni verteilt der Schlüssel die Reparatur (E6, 349 T€) nach Köpfen, und der DB II der Präzisionsteile fällt auf 1,2 %, egal welche Maschine ausgefallen ist. Besser wären Maschinenstunden als Schlüssel oder die direkte Belastung über Instandhaltungsaufträge. Mindestens gehört eine einmalige Reparatur wie E6 nicht in die Umlage, sondern direkt auf die verursachende Kostenstelle oder als eigene Zeile unter den DB II. Das Modell hat dafür keine Maschinenstunden, deshalb bleibt der Kopfschlüssel und die Grenze steht hier.
 - **Umsatz je Kopf:** Basis ist die Zahl der Mitarbeitenden (Köpfe), nicht Vollzeitstellen. Der Wert ist auf zwölf Monate hochgerechnet.
 
 ## Grenzen und Ausbau
@@ -73,6 +84,7 @@ Diese Kennzahlen gehören in ein Cockpit für einen Zulieferer, brauchen aber Da
 | Produktion | OEE, Ausschussquote | Maschinenzeiten, Gut- und Schlechtmengen |
 | Material | Preis- und Verbrauchsabweichung getrennt | Verbrauch in kg, Einkaufspreis je kg |
 | Personal | Umsatz je Vollzeitstelle | Vollzeitäquivalente statt Köpfe |
+| Kostenrechnung | Umlage Instandhaltung nach Maschinenstunden | Maschinenstunden je Kostenstelle, Instandhaltungsaufträge |
 
 ## Screenshots
 
@@ -120,6 +132,7 @@ controlling-cockpit-musterwerk/
     06_abweichungen.sql     Views v_abweichungen und v_abweichungen_gruppe
     07_kpi.sql              View v_kpi
     08_ursachenanalyse.sql  Ursachenanalyse in sechs Abfragen ohne Vorwissen
+    09_abweichungen_db.sql  Preis, Volumen, Mix auf Basis DB I
     99_pruefungen.sql       Prüfabfragen mit OK oder FEHLER
   excel/
     Controlling_Modell_Musterwerk.xlsx
@@ -177,6 +190,7 @@ sqlite3 daten/controlling.db
 .read sql/07_kpi.sql
 .read sql/99_pruefungen.sql
 .read sql/08_ursachenanalyse.sql
+.read sql/09_abweichungen_db.sql
 ```
 
 **Excel:** `excel/Controlling_Modell_Musterwerk.xlsx` öffnen. Eingaben nur im Blatt Annahmen ändern. Das Deckblatt zeigt, ob alle Kontrollzellen OK sind. Nach dem Speichern prüft `python python/07_excel_abgleich.py` die Stichprobe Januar, Juni und Oktober gegen SQL und Bericht.

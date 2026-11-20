@@ -96,7 +96,7 @@ Brücke Oktober schließt auf EBIT Ist: OK
 Brücke YTD schließt auf EBIT Ist: OK
 Fehler: 0
 
-### Textprüfung (Lauf 20.11.2026 13:08)
+### Textprüfung (Lauf 20.11.2026 13:15)
 ÜBERSPRUNGEN  .gitattributes (Binärdatei)
 OK            .gitignore
 OK            bericht/Monatsbericht_2026-10.md
@@ -141,6 +141,7 @@ OK            sql/05_kostenstellen.sql
 OK            sql/06_abweichungen.sql
 OK            sql/07_kpi.sql
 OK            sql/08_ursachenanalyse.sql
+OK            sql/09_abweichungen_db.sql
 OK            sql/99_pruefungen.sql
 OK            README.md (Hinweis fiktive Daten vorhanden)
 OK            bericht/Monatsbericht_2026-10.md (Hinweis fiktive Daten vorhanden)
