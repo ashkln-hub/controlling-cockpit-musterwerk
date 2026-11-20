@@ -43,8 +43,11 @@ DEFINE
     MEASURE Kennzahlen[Umsatz Vorjahr] =
         CALCULATE ( [Umsatz Ist], SAMEPERIODLASTYEAR ( Kalender[Date] ) )
 
+    MEASURE Kennzahlen[Umsatz Vorjahr Ist-Monate] =
+        SUMX ( VALUES ( Kalender[Monatsbeginn] ), IF ( NOT ISBLANK ( [Umsatz Ist] ), [Umsatz Vorjahr] ) )
+
     MEASURE Kennzahlen[Umsatz gegen Vorjahr %] =
-        DIVIDE ( [Umsatz Ist] - [Umsatz Vorjahr], [Umsatz Vorjahr] )
+        DIVIDE ( [Umsatz Ist] - [Umsatz Vorjahr Ist-Monate], [Umsatz Vorjahr Ist-Monate] )
 
     MEASURE Kennzahlen[Preisabweichung] =
         SUMX (
@@ -229,6 +232,9 @@ DEFINE
     MEASURE Kennzahlen[EBIT Vorjahr] =
         CALCULATE ( [EBIT], SAMEPERIODLASTYEAR ( Kalender[Date] ) )
 
+    MEASURE Kennzahlen[EBIT Vorjahr Ist-Monate] =
+        SUMX ( VALUES ( Kalender[Monatsbeginn] ), IF ( NOT ISBLANK ( [Umsatz Ist] ), [EBIT Vorjahr] ) )
+
     MEASURE Kennzahlen[EBIT-Marge %] =
         DIVIDE ( [EBIT], CALCULATE ( [Umsatz Ist], REMOVEFILTERS ( dim_produktgruppe ) ) )
 
@@ -281,5 +287,8 @@ ROW (
     "Preisabweichung YTD", CALCULATE ( [Preisabweichung], Kalender[Jahr] = 2026 ),
     "Volumenabweichung YTD", CALCULATE ( [Volumenabweichung], Kalender[Jahr] = 2026 ),
     "Mixabweichung YTD", CALCULATE ( [Mixabweichung], Kalender[Jahr] = 2026 ),
-    "Kontrolle Abweichung", CALCULATE ( [Kontrolle Abweichung], Kalender[Jahr] = 2026 )
+    "Kontrolle Abweichung", CALCULATE ( [Kontrolle Abweichung], Kalender[Jahr] = 2026 ),
+    "Umsatz Vorjahr Ist-Monate 2026", CALCULATE ( [Umsatz Vorjahr Ist-Monate], Kalender[Jahr] = 2026 ),
+    "EBIT Vorjahr Ist-Monate 2026", CALCULATE ( [EBIT Vorjahr Ist-Monate], Kalender[Jahr] = 2026 ),
+    "Umsatz gegen Vorjahr % 2026", CALCULATE ( [Umsatz gegen Vorjahr %], Kalender[Jahr] = 2026 )
 )

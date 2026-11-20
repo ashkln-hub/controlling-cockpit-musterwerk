@@ -58,6 +58,10 @@ SUMX (
     IF ( NOT ISBLANK ( [Umsatz Ist] ), [Umsatz Plan] )
 )
 
+// Vorzeichen: Bei Umsatz, DB und EBIT heißt positiv besser als Plan (günstig).
+// Bei Kosten heißt positiv Mehrkosten, also schlechter als Plan (ungünstig).
+// Im Bericht deshalb Kostenabweichungen umgekehrt einfärben und im Untertitel benennen.
+
 // Ist minus Plan.
 // Positiv heißt besser als Plan.
 Abweichung absolut =
@@ -80,13 +84,19 @@ TOTALYTD ( [Umsatz Plan], Kalender[Date] )
 
 // Ist-Umsatz im gleichen Zeitraum des Vorjahres.
 // SAMEPERIODLASTYEAR verschiebt den Filter um genau ein Jahr.
+// Für Monatsverläufe. Auf Jahresebene zeigt es das ganze Vorjahr, für Vergleiche Umsatz Vorjahr Ist-Monate nutzen.
 Umsatz Vorjahr =
 CALCULATE ( [Umsatz Ist], SAMEPERIODLASTYEAR ( Kalender[Date] ) )
 
-// Veränderung gegen Vorjahr in Prozent.
-// Nur sinnvoll in Monaten mit Ist-Werten.
+// Vorjahresumsatz nur für Monate, die im laufenden Jahr schon Ist-Werte haben.
+// Auf Jahresebene also Januar bis Oktober 2025 gegen Januar bis Oktober 2026, wie Umsatz Plan Ist-Monate.
+Umsatz Vorjahr Ist-Monate =
+SUMX ( VALUES ( Kalender[Monatsbeginn] ), IF ( NOT ISBLANK ( [Umsatz Ist] ), [Umsatz Vorjahr] ) )
+
+// Veränderung gegen Vorjahr in Prozent, nur über Monate mit Ist-Werten.
+// Positiv heißt mehr Umsatz als im Vorjahr.
 Umsatz gegen Vorjahr % =
-DIVIDE ( [Umsatz Ist] - [Umsatz Vorjahr], [Umsatz Vorjahr] )
+DIVIDE ( [Umsatz Ist] - [Umsatz Vorjahr Ist-Monate], [Umsatz Vorjahr Ist-Monate] )
 
 
 // ===== Abweichungsanalyse Preis, Volumen, Mix =====
@@ -341,6 +351,10 @@ CALCULATE (
 // Vorjahr ist immer das Ist 2025.
 EBIT Vorjahr =
 CALCULATE ( [EBIT], SAMEPERIODLASTYEAR ( Kalender[Date] ) )
+
+// Vorjahres-EBIT nur für Monate mit Ist-Werten im laufenden Jahr (Vergleich Januar bis Oktober).
+EBIT Vorjahr Ist-Monate =
+SUMX ( VALUES ( Kalender[Monatsbeginn] ), IF ( NOT ISBLANK ( [Umsatz Ist] ), [EBIT Vorjahr] ) )
 
 // EBIT-Marge im Ist.
 // EBIT geteilt durch Umsatz.

@@ -41,7 +41,7 @@ dim_konto | 8
 7 Keine verletzten Fremdschlüssel | OK | 0 Verstöße
 8 Keine Ist-Werte nach Oktober 2026 | OK | 0 Zeilen
 
-### Excel (Lauf 20.11.2026 12:14)
+### Excel (Lauf 20.11.2026 13:07)
 Datei: Controlling_Modell_Musterwerk.xlsx
 Quelle      Monat   Größe             SQL   Excel/Bericht   Differenz  Ergebnis
 Excel Plan      1  Umsatz       3,969,993       3,969,993        0.00  OK
@@ -75,7 +75,7 @@ Excel YTD          Gesamt        -162,603        -162,603        0.00  OK
 Deckblatt Gesamtergebnis der Kontrollzellen: Alle Kontrollen OK
 Fehler: 0
 
-### Bericht (Lauf 20.11.2026 12:14)
+### Bericht (Lauf 20.11.2026 13:07)
 PDF-Seiten: 1 (OK)
 Stichprobe für den Abgleich mit SQL und Excel (aus v_kpi, Szenario Ist):
   Januar   Umsatz    3,990,597  DB I    2,107,095  EBIT      339,417
@@ -85,17 +85,18 @@ EBIT-Brücke YTD (Plan zu Ist):
   Plan    2,994,695
   E1       -647,595  dauerhaft            Aluminium seit April rund 12 % teurer
   E6       -348,862  einmalig             Ungeplante Maschinenreparatur im Juni
-  E2       -255,896  dauerhaft            Tarifabschluss ab Mai höher als geplant
+  E2       -215,520  dauerhaft            Tarifabschluss ab Mai höher als geplant (Satzeffekt)
+          -46,968  laufend              Mehr Köpfe als geplant (Mengeneffekt Personal)
   E3       -138,864  verschoben nach 2027 Kunde 01 verschiebt Baugruppen-Auftrag aus August
   E4        123,303  dauerhaft            Preiserhöhung Ersatzteile seit Juli
   E5         94,793  dauerhaft            Energie seit März günstiger
-  Rest       -7,264  Sonstige Effekte (Menge, kleinere Abweichungen)
+  Rest         -672  Sonstige Effekte (Menge, kleinere Abweichungen)
   Ist     1,814,310
 Brücke Oktober schließt auf EBIT Ist: OK
 Brücke YTD schließt auf EBIT Ist: OK
 Fehler: 0
 
-### Textprüfung (Lauf 20.11.2026 12:14)
+### Textprüfung (Lauf 20.11.2026 13:08)
 ÜBERSPRUNGEN  .gitattributes (Binärdatei)
 OK            .gitignore
 OK            bericht/Monatsbericht_2026-10.md

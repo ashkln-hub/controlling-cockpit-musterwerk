@@ -32,6 +32,19 @@ for zeile in range(1, ws.max_row + 1):
     if wert in ("Plan 2026", "Ist 2026 und Forecast"):
         tabellen["Plan" if wert == "Plan 2026" else "Ist"] = zeile + 4  # erste Monatszeile
 
+# Ohne berechnete Werte (frisch aus 06_excel_erstellen.py) sind alle Formelzellen leer.
+# Dann mit klarer Meldung abbrechen statt mit einem Fehler beim Rechnen.
+erste_zelle = ws.cell(min(tabellen.values()), 3).value if tabellen else None
+if erste_zelle is None:
+    print("\n".join([
+        f"{DATEI.name} enthält keine berechneten Werte. Die Datei kommt direkt aus 06_excel_erstellen.py.",
+        "Bitte einmal in Excel öffnen und speichern, oder mit LibreOffice berechnen:",
+        "  soffice --headless --calc --convert-to xlsx --outdir excel/berechnet "
+        "excel/Controlling_Modell_Musterwerk.xlsx",
+        "  python python/07_excel_abgleich.py excel/berechnet/Controlling_Modell_Musterwerk.xlsx",
+    ]))
+    sys.exit(1)
+
 con = sqlite3.connect(DB)
 zeilen = [f"Datei: {DATEI.name}",
           f"{'Quelle':<11}{'Monat':>6}{'Größe':>8}{'SQL':>16}{'Excel/Bericht':>16}{'Differenz':>12}  Ergebnis"]

@@ -17,3 +17,6 @@ Thumbs.db
 
 # Sicherungskopien vor Änderungen, nicht ins Repo
 _archiv/
+
+# Mit LibreOffice berechnete Kopie des Excel-Modells
+excel/berechnet/

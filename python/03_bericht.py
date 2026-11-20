@@ -178,7 +178,37 @@ def kostenabweichung(bedingung, ab_monat, bis_monat=MONAT):
 
 
 e1 = stueckpreisabweichung(5000, 4)
-e2 = kostenabweichung("konto_id = 6000", 5)
+# Personal: Satzeffekt (Tarif) und Mengeneffekt (Köpfe) getrennt, je Kostenstelle und Monat.
+# Mengeneffekt = (Ist-Köpfe minus Plan-Köpfe) mal Plan-Kosten je Kopf.
+# Satzeffekt = Ist-Kosten minus Ist-Köpfe mal Plan-Kosten je Kopf. E2 ist der Satzeffekt ab Mai.
+personal = eins("""
+    WITH k AS (
+        SELECT datum, kostenstelle_id,
+               SUM(CASE WHEN szenario = 'Ist' THEN betrag END)  AS ist,
+               SUM(CASE WHEN szenario = 'Plan' THEN betrag END) AS plan
+        FROM fakt_kosten WHERE konto_id = 6000 GROUP BY datum, kostenstelle_id
+    ),
+    m AS (
+        SELECT datum, kostenstelle_id,
+               SUM(CASE WHEN szenario = 'Ist' THEN anzahl_mitarbeitende END)  AS ist,
+               SUM(CASE WHEN szenario = 'Plan' THEN anzahl_mitarbeitende END) AS plan
+        FROM fakt_personal GROUP BY datum, kostenstelle_id
+    ),
+    z AS (
+        SELECT k.datum,
+               (m.ist - m.plan) * 1.0 * k.plan / m.plan AS menge,
+               k.ist - m.ist * 1.0 * k.plan / m.plan    AS satz
+        FROM k JOIN m ON m.datum = k.datum AND m.kostenstelle_id = k.kostenstelle_id
+        WHERE k.datum BETWEEN ? AND ? AND k.ist IS NOT NULL
+    )
+    SELECT SUM(CASE WHEN datum = ? THEN satz END)   AS satz_monat,
+           SUM(CASE WHEN datum >= ? THEN satz END)  AS satz_ab_mai,
+           SUM(CASE WHEN datum = ? THEN menge END)  AS menge_monat,
+           SUM(menge)                               AS menge_ytd
+    FROM z""", f"{JAHR}-01-01", f"{JAHR}-{MONAT:02d}-01", f"{JAHR}-{MONAT:02d}-01", f"{JAHR}-05-01",
+    f"{JAHR}-{MONAT:02d}-01")
+e2 = (-personal["satz_monat"], -personal["satz_ab_mai"])
+personal_menge = (-personal["menge_monat"], -personal["menge_ytd"])
 # E3: entgangene Menge von Kunde 01 mal Plan-DB I je Stück Baugruppen im August.
 # Nicht die ganze DB-Abweichung der Baugruppen im August, denn darin stecken auch E1 und E5.
 e3_menge, e3_umsatz = eins("""
@@ -203,7 +233,9 @@ e6 = (0, e6[1])
 EREIGNISSE = [
     ("E1", "Aluminium seit April rund 12 % teurer", "Material alle Produktgruppen", "dauerhaft", e1),
     ("E6", "Ungeplante Maschinenreparatur im Juni", "Instandhaltung (Kostenstelle 220)", "einmalig", e6),
-    ("E2", "Tarifabschluss ab Mai höher als geplant", "Personal alle Kostenstellen", "dauerhaft", e2),
+    ("E2", "Tarifabschluss ab Mai höher als geplant (Satzeffekt)", "Personal alle Kostenstellen", "dauerhaft", e2),
+    ("", "Mehr Köpfe als geplant (Mengeneffekt Personal)", "Personal alle Kostenstellen", "laufend",
+     personal_menge),
     ("E3", "Kunde 01 verschiebt Baugruppen-Auftrag aus August", "DB I Baugruppen",
      "verschoben nach 2027", e3),
     ("E4", "Preiserhöhung Ersatzteile seit Juli", "Preisabweichung Ersatzteile", "dauerhaft", e4),
@@ -279,6 +311,18 @@ vj_u = 100 * (y_ist["Umsatz"] / y_vj["Umsatz"] - 1)
 vj_e = 100 * (y_ist["EBIT"] / y_vj["EBIT"] - 1)
 plan_vj_u = 100 * (y_plan["Umsatz"] / y_vj["Umsatz"] - 1)
 basis_u, basis_e = szenario_werte["Basis"]
+# Forecast nach Maßnahmen (nur was im November und Dezember wirkt), mit ausdrücklichen Annahmen:
+# Nr. 1 Aluminiumzuschlag bringt die Hälfte der Obergrenze, Nr. 3 Kunde 01 nimmt 20 % des Auftrags im Dezember.
+# Spanne: Maßnahmen wirken nicht (= Basis), erwartet, oder voll.
+MASSNAHMEN_FAELLE = {"erwartet": (0.5, 0.2), "voll": (1.0, 0.5)}  # (Anteil Zuschlag, Anteil Teillieferung)
+nach = {}
+for fall, (a_zuschlag, a_teil) in MASSNAHMEN_FAELLE.items():
+    m1 = a_zuschlag * zuschlag_dezember
+    m3 = a_teil * -wert["E3"][1]
+    nach[fall] = {"m1": m1, "m3": m3, "u": basis_u + m1 + a_teil * e3_umsatz, "e": basis_e + m1 + m3}
+ANTEIL_ZUSCHLAG, ANTEIL_TEILLIEFERUNG = MASSNAHMEN_FAELLE["erwartet"]
+massnahme_1, massnahme_3 = nach["erwartet"]["m1"], nach["erwartet"]["m3"]
+nach_u, nach_e = nach["erwartet"]["u"], nach["erwartet"]["e"]
 
 
 def mit_vz(wert, stellen=1):
@@ -286,7 +330,7 @@ def mit_vz(wert, stellen=1):
 
 
 kernaussagen = [
-    (f"Umsatz wächst, EBIT sinkt um fast ein Drittel. Von Januar bis Oktober steigt der Umsatz gegen Vorjahr "
+    (f"Umsatz wächst, EBIT sinkt. Von Januar bis Oktober steigt der Umsatz gegen Vorjahr "
      f"um {prozent(vj_u)} auf {mio(y_ist['Umsatz'])}, das EBIT fällt um {prozent(abs(vj_e), 0)} auf "
      f"{mio(y_ist['EBIT'])}. Das Umsatzwachstum war weitgehend geplant (Plan {mit_vz(plan_vj_u)} durch "
      f"{prozent(100 * annahmen[('Mengenwachstum', '')], 0)} mehr Menge und "
@@ -300,8 +344,10 @@ kernaussagen = [
      f"Geschäftsrisiko und bleibt im Ergebnis, er verschiebt sich ins Jahr 2027. Dauerhaft belasten Aluminium und "
      f"Tarif (E1, E2) mit {mio(abs(struktur_brutto))} brutto. Ersatzteilpreise und Energie (E4, E5) gleichen "
      f"davon {mio(abs(struktur_netto - struktur_brutto))} aus, netto bleiben {mio(abs(struktur_netto))}."),
-    (f"Zum Jahresende erwarten wir im Szenario Basis ein EBIT von {mio(basis_e)} statt {mio(jahr_plan['e'])}. "
-     f"Die Szenarien reichen von {mio(szenario_werte['Schlecht'][1])} bis {mio(szenario_werte['Gut'][1])}."),
+    (f"Zum Jahresende erwarten wir im Szenario Basis ein EBIT von {mio(basis_e)}, geplant waren "
+     f"{mio(jahr_plan['e'])}. Die Maßnahmen für November und Dezember bringen je nach Erfolg 0 bis "
+     f"{s_tsd(nach['voll']['e'] - basis_e)}, erwartet {s_tsd(nach_e - basis_e)}. Die Szenarien reichen von "
+     f"{mio(szenario_werte['Schlecht'][1])} bis {mio(szenario_werte['Gut'][1])} vor Maßnahmen."),
 ]
 
 KPI_ZEILEN = ["Umsatz", "DB I", "DB-Marge", "EBIT", "EBIT-Marge", "Materialquote", "Personalquote",
@@ -328,7 +374,8 @@ bruecke.append(["", "Sonstige Effekte (Menge, kleinere Abweichungen)", "Kosten u
 bruecke.append(["", "EBIT Ist", "", "", tsd(m_ist["EBIT"]), tsd(y_ist["EBIT"])])
 bruecke_fussnote = ("E1 und E5 sind je Stück gerechnet (Ist-Kosten minus Ist-Menge mal Plan-Kosten je Stück). "
                     "Mengeneffekte auf die Kosten und zufällige Schwankungen stehen deshalb unter "
-                    "Sonstige Effekte. E3 ist die entgangene Menge von Kunde 01 mal Plan-DB I je Stück. "
+                    "Sonstige Effekte. E3 ist die entgangene Menge von Kunde 01 mal Plan-DB I je Stück. Personal ist "
+                    "in Satz (Tarif, E2) und Menge (Köpfe) getrennt. "
                     "Die Brücke schließt damit genau auf das EBIT Ist.")
 
 fc_satz = (f"Ist Januar bis Oktober plus Forecast November und Dezember. Im Forecast laufen E1, E2, E4 und E5 "
@@ -343,9 +390,24 @@ for name, (uf, mf) in SZENARIEN.items():
     u, e = szenario_werte[name]
     sz_tabelle.append([name, deutsch(f"{uf:.2f}"), deutsch(f"{mf:.2f}"), mio(u), mio(e),
                        vorzeichen(mio(e - jahr_plan["e"]), e - jahr_plan["e"]), prozent(100 * e / u)])
+    if name == "Basis":
+        # Eine Zeile mit beiden Fällen, in T€, damit der Unterschied sichtbar bleibt
+        fe, fv = nach["erwartet"], nach["voll"]
+        umsatz_erwartet = deutsch(f"{fe['u'] / 1e6:,.1f}")
+        sz_tabelle.append(["Basis mit Maßnahmen (erwartet / voll)", "", "",
+                           f"{umsatz_erwartet} / {mio(fv['u'])}",
+                           f"{tsd(fe['e'])} / {tsd(fv['e'])}",
+                           f"{s_tsd(fe['e'] - jahr_plan['e'])} / {s_tsd(fv['e'] - jahr_plan['e'])}",
+                           f"{prozent(100 * fe['e'] / fe['u'])} / {prozent(100 * fv['e'] / fv['u'])}"])
 sz_tabelle.append(["Plan", "", "", mio(jahr_plan["u"]), mio(jahr_plan["e"]), "",
                    prozent(100 * jahr_plan["e"] / jahr_plan["u"])])
-sz_fussnote = "Die Faktoren wirken nur auf November und Dezember (Umsatz, Material, Energie)."
+sz_fussnote = ("Die Faktoren wirken nur auf November und Dezember (Umsatz, Material, Energie). Maßnahmen Nr. 1 und 3: "
+               + ", ".join(
+                   f"{fall} = Aluminiumzuschlag mit {prozent(100 * MASSNAHMEN_FAELLE[fall][0], 0)} der Obergrenze "
+                   f"({s_tsd(nach[fall]['m1'])}) und Teillieferung an Kunde 01 mit "
+                   f"{prozent(100 * MASSNAHMEN_FAELLE[fall][1], 0)} des Auftrags ({s_tsd(nach[fall]['m3'])})"
+                   for fall in MASSNAHMEN_FAELLE)
+               + ". Ohne Wirkung gilt die Zeile Basis. Alles Annahmen, noch nichts vereinbart.")
 
 massnahmen = [
     ["Nr.", "Maßnahme", "EBIT-Wirkung", "Verantwortlich", "Termin"],
@@ -381,8 +443,8 @@ st_titel = ParagraphStyle("titel", fontName="Helvetica-Bold", fontSize=14, leadi
 st_unter = ParagraphStyle("unter", fontName="Helvetica", fontSize=7.4, leading=9.2,
                           textColor=colors.HexColor("#595959"))
 st_h = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=9.8, leading=12, textColor=DUNKEL,
-                      spaceBefore=5, spaceAfter=2)
-st_text = ParagraphStyle("text", fontName="Helvetica", fontSize=8.2, leading=10.3, spaceAfter=1)
+                      spaceBefore=4, spaceAfter=2)
+st_text = ParagraphStyle("text", fontName="Helvetica", fontSize=8.0, leading=9.8, spaceAfter=1)
 st_zelle = ParagraphStyle("zelle", fontName="Helvetica", fontSize=7.1, leading=8.4)
 GROESSE = 7.1
 
@@ -449,7 +511,7 @@ inhalt += [Paragraph("Kennzahlen", st_h), kpi_tabelle_pdf(), Spacer(1, 1.5), Par
 
 seiten = []
 doc = SimpleDocTemplate(str(ZIEL / "Monatsbericht_2026-10.pdf"), pagesize=A4,
-                        leftMargin=1.6 * cm, rightMargin=1.6 * cm, topMargin=1.1 * cm, bottomMargin=1.0 * cm,
+                        leftMargin=1.6 * cm, rightMargin=1.6 * cm, topMargin=0.9 * cm, bottomMargin=0.8 * cm,
                         title="Monatsbericht Oktober 2026", author="Controlling (fiktiv)")
 doc.build(inhalt, onLaterPages=lambda c, d: seiten.append(d.page))
 anzahl_seiten = 1 + len(seiten)

@@ -114,7 +114,7 @@ Kernaussage: "Der Umsatz liegt bis Oktober knapp unter Plan, das EBIT deutlich d
 |---|---|---|
 | Ist Januar bis Oktober 2026 | Karte | Umsatz Ist, DB-Marge %, EBIT, EBIT-Marge % |
 | Plan Januar bis Oktober 2026 | Karte | Umsatz Plan, DB-Marge Plan %, EBIT Plan, EBIT-Marge Plan % |
-| Vorjahr Januar bis Oktober 2025 | Karte | Umsatz Vorjahr, EBIT Vorjahr |
+| Vorjahr Januar bis Oktober 2025 | Karte | Umsatz Vorjahr Ist-Monate, EBIT Vorjahr Ist-Monate |
 | Umsatz je Monat | Liniendiagramm | X: Kalender[Monatsname], Y: Umsatz Ist, Umsatz Plan, Umsatz Vorjahr |
 
 Beträge in den Karten: Anzeigeeinheit Millionen mit zwei Nachkommastellen. Auf ganze Millionen gerundet sehen Plan und Ist beim Umsatz gleich aus.
@@ -184,7 +184,7 @@ Die Kontogruppe steht in den Zeilen und nicht in den Spalten. Fünf Kontogruppen
 
 Umsetzung: Im Bereich Design unter Datenfarben Farbe 1 bis 4 auf #1F3864, #A6A6A6, #8EA9DB und #D9D9D9 setzen, unter Stimmungsfarben Positiv #548235 und Negativ #C00000. Wo die Reihenfolge der Datenreihen anders ist, die Farbe im Visual je Datenreihe einstellen (zum Beispiel Umsatz Forecast und Umsatz Plan auf der Seite Soll-Ist).
 
-Ruhiger Hintergrund (weiß), keine 3D-Effekte, Schriftart Segoe UI. Bei Kosten ist eine positive Abweichung schlecht. Die Farben in der Kostenmatrix deshalb umgekehrt einstellen (über 0 rot).
+Ruhiger Hintergrund (weiß), keine 3D-Effekte, Schriftart Segoe UI. Bei Kosten ist eine positive Abweichung schlecht. Die Farben in der Kostenmatrix deshalb umgekehrt einstellen (über 0 rot). Jedes Visual mit Abweichungen bekommt einen Untertitel, der das Vorzeichen erklärt, zum Beispiel: Positiv = besser als Plan, oder bei Kosten: Positiv = Mehrkosten (ungünstig).
 
 ## 7. Zahlen prüfen
 
@@ -202,6 +202,9 @@ Die Werte im Bericht müssen mit SQL und Excel übereinstimmen. Stichprobe (Jahr
 | Volumenabweichung YTD | minus 154.202 € |
 | Mixabweichung YTD | minus 131.704 € |
 | Kontrolle Abweichung | 0 |
+| Umsatz Vorjahr Ist-Monate 2026 (Januar bis Oktober 2025) | 36.830.350 € |
+| EBIT Vorjahr Ist-Monate 2026 (Januar bis Oktober 2025) | 2.559.336 € |
+| Umsatz gegen Vorjahr % 2026 | 5,7 % |
 | DB I Januar bis Oktober 2026 | 19.969.895 € |
 | DB II Januar bis Oktober 2026 | 7.632.375 € |
 | Kostenabweichung Januar bis Oktober 2026 | 1.017.782 € |

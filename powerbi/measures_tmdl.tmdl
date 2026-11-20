@@ -65,8 +65,13 @@ createOrReplace
 			formatString: #,0
 			displayFolder: Soll-Ist
 
+		measure 'Umsatz Vorjahr Ist-Monate' =
+				SUMX ( VALUES ( Kalender[Monatsbeginn] ), IF ( NOT ISBLANK ( [Umsatz Ist] ), [Umsatz Vorjahr] ) )
+			formatString: #,0
+			displayFolder: Soll-Ist
+
 		measure 'Umsatz gegen Vorjahr %' =
-				DIVIDE ( [Umsatz Ist] - [Umsatz Vorjahr], [Umsatz Vorjahr] )
+				DIVIDE ( [Umsatz Ist] - [Umsatz Vorjahr Ist-Monate], [Umsatz Vorjahr Ist-Monate] )
 			formatString: 0.0 %
 			displayFolder: Soll-Ist
 
@@ -306,6 +311,11 @@ createOrReplace
 
 		measure 'EBIT Vorjahr' =
 				CALCULATE ( [EBIT], SAMEPERIODLASTYEAR ( Kalender[Date] ) )
+			formatString: #,0
+			displayFolder: Ergebnis und Kennzahlen
+
+		measure 'EBIT Vorjahr Ist-Monate' =
+				SUMX ( VALUES ( Kalender[Monatsbeginn] ), IF ( NOT ISBLANK ( [Umsatz Ist] ), [EBIT Vorjahr] ) )
 			formatString: #,0
 			displayFolder: Ergebnis und Kennzahlen
 
