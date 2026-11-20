@@ -179,10 +179,19 @@ def kostenabweichung(bedingung, ab_monat, bis_monat=MONAT):
 
 e1 = stueckpreisabweichung(5000, 4)
 e2 = kostenabweichung("konto_id = 6000", 5)
-e3_db = eins("""SELECT SUM(CASE WHEN szenario = 'Ist' THEN db1 ELSE -db1 END) AS wert
-                FROM v_deckungsbeitrag WHERE jahr = ? AND monat = 8 AND produktgruppe_id = 2
-                AND szenario IN ('Ist', 'Plan')""", JAHR)["wert"]
-e3 = (0, e3_db)
+# E3: entgangene Menge von Kunde 01 mal Plan-DB I je Stück Baugruppen im August.
+# Nicht die ganze DB-Abweichung der Baugruppen im August, denn darin stecken auch E1 und E5.
+e3_menge, e3_umsatz = eins("""
+    SELECT SUM(CASE WHEN szenario = 'Plan' THEN menge ELSE -menge END),
+           SUM(CASE WHEN szenario = 'Plan' THEN umsatz ELSE -umsatz END)
+    FROM fakt_umsatz WHERE datum = ? AND kunde_id = 'K01' AND produktgruppe_id = 2
+    AND szenario IN ('Ist', 'Plan')""", f"{JAHR}-08-01")
+plan_db_je_stueck = eins("""
+    SELECT d.db1 * 1.0 / (SELECT SUM(menge) FROM fakt_umsatz
+                          WHERE datum = d.datum AND produktgruppe_id = 2 AND szenario = 'Plan')
+    FROM v_deckungsbeitrag d WHERE d.jahr = ? AND d.monat = 8 AND d.produktgruppe_id = 2
+    AND d.szenario = 'Plan'""", JAHR)[0]
+e3 = (0, -e3_menge * plan_db_je_stueck)
 e4 = tuple(eins("""SELECT SUM(CASE WHEN monat = ? THEN preisabweichung END),
                           SUM(preisabweichung)
                    FROM v_abweichungen_gruppe WHERE jahr = ? AND monat BETWEEN 7 AND ?
@@ -192,7 +201,7 @@ e6 = kostenabweichung("kostenstelle_id = 220 AND konto_id = 7100", 6, 6)
 e6 = (0, e6[1])
 
 EREIGNISSE = [
-    ("E1", "Aluminium seit April rund 12 % teurer", "Material Präzisionsteile, Baugruppen", "dauerhaft", e1),
+    ("E1", "Aluminium seit April rund 12 % teurer", "Material alle Produktgruppen", "dauerhaft", e1),
     ("E6", "Ungeplante Maschinenreparatur im Juni", "Instandhaltung (Kostenstelle 220)", "einmalig", e6),
     ("E2", "Tarifabschluss ab Mai höher als geplant", "Personal alle Kostenstellen", "dauerhaft", e2),
     ("E3", "Kunde 01 verschiebt Baugruppen-Auftrag aus August", "DB I Baugruppen",
@@ -206,8 +215,8 @@ luecke = (monat["Ist"]["EBIT"] - monat["Plan"]["EBIT"], ytd["Ist"]["EBIT"] - ytd
 summe_ereignisse = tuple(sum(w[i] for w in wert.values()) for i in (0, 1))
 sonstige = tuple(luecke[i] - summe_ereignisse[i] for i in (0, 1))
 
-# Bereinigtes EBIT: ohne E6 (einmalig) und ohne E3 (verschoben, das Ergebnis kommt 2027)
-ebit_bereinigt = ytd["Ist"]["EBIT"] - wert["E6"][1] - wert["E3"][1]
+# Bereinigtes EBIT: nur ohne E6 (einmalig). E3 ist normales Geschäftsrisiko und wird nicht bereinigt.
+ebit_bereinigt = ytd["Ist"]["EBIT"] - wert["E6"][1]
 marge_bereinigt = 100 * ebit_bereinigt / ytd["Ist"]["Umsatz"]
 struktur_brutto = wert["E1"][1] + wert["E2"][1]
 struktur_netto = struktur_brutto + wert["E4"][1] + wert["E5"][1]
@@ -225,9 +234,15 @@ e1_gruppe_monat = {g: stueckpreisabweichung(5000, 4, g)[0] for g in (1, 2, 3)}
 e1_monat_gedeckt = sum(e1_gruppe_monat[g] * grosskunden_anteil[g] for g in e1_gruppe_monat)
 e1_monat_offen = sum(e1_gruppe_monat.values()) - e1_monat_gedeckt
 anteil_offen = 100 * e1_monat_offen / sum(e1_gruppe_monat.values())
-klausel_jahr = -e1_monat_gedeckt * sum(SAISON.values())        # Entlastung 2027 durch die Klausel
+klausel_jahr = -e1_monat_gedeckt * sum(SAISON.values())        # Entlastung 2027 bei voller Weitergabe
+klausel_von = klausel_jahr * 0.5                               # Spanne: 50 bis 100 % Weitergabe
 zuschlag_dezember = -e1_monat_offen * SAISON[12]               # Obergrenze Zuschlag im Dezember
 e2_jahr = wert["E2"][0] * 12                                   # Personal ohne Saison
+kosten_je_stelle_jahr = 12 * eins("""
+    SELECT SUM(k.betrag) * 1.0 / (SELECT SUM(anzahl_mitarbeitende) FROM fakt_personal
+                                  WHERE datum = k.datum AND szenario = 'Ist')
+    FROM fakt_kosten k WHERE k.datum = ? AND k.szenario = 'Ist' AND k.konto_id = 6000""",
+    f"{JAHR}-{MONAT:02d}-01")[0]
 
 # ---------------------------------------------------------------------------
 # Forecast Jahresende und Szenarien (gleiche Rechnung wie im Excel-Blatt Forecast)
@@ -280,8 +295,9 @@ kernaussagen = [
      f"{prozent(y_ist['EBIT-Marge'])} statt {prozent(y_plan['EBIT-Marge'])} (Vorjahr "
      f"{prozent(y_vj['EBIT-Marge'])}). Im Oktober liegt der Umsatz {prozent(abs(abw_u_m))} {'über' if abw_u_m >= 0 else 'unter'} Plan, das EBIT "
      f"mit {tsd(m_ist['EBIT'])} um {prozent(abs(abw_e_m), 0)} darunter."),
-    (f"Ohne die Reparatur (E6, einmalig) und den verschobenen Auftrag (E3, das Ergebnis kommt 2027) läge das "
-     f"EBIT bei {mio(ebit_bereinigt)} (Marge {prozent(marge_bereinigt)}). Dauerhaft belasten Aluminium und "
+    (f"Bereinigt um die Reparatur (E6, einmalig) liegt das EBIT bei {mio(ebit_bereinigt)} (Marge "
+     f"{prozent(marge_bereinigt)}). Der verschobene Auftrag (E3, {tsd(abs(wert['E3'][1]))}) ist normales "
+     f"Geschäftsrisiko und bleibt im Ergebnis, er verschiebt sich ins Jahr 2027. Dauerhaft belasten Aluminium und "
      f"Tarif (E1, E2) mit {mio(abs(struktur_brutto))} brutto. Ersatzteilpreise und Energie (E4, E5) gleichen "
      f"davon {mio(abs(struktur_netto - struktur_brutto))} aus, netto bleiben {mio(abs(struktur_netto))}."),
     (f"Zum Jahresende erwarten wir im Szenario Basis ein EBIT von {mio(basis_e)} statt {mio(jahr_plan['e'])}. "
@@ -312,7 +328,8 @@ bruecke.append(["", "Sonstige Effekte (Menge, kleinere Abweichungen)", "Kosten u
 bruecke.append(["", "EBIT Ist", "", "", tsd(m_ist["EBIT"]), tsd(y_ist["EBIT"])])
 bruecke_fussnote = ("E1 und E5 sind je Stück gerechnet (Ist-Kosten minus Ist-Menge mal Plan-Kosten je Stück). "
                     "Mengeneffekte auf die Kosten und zufällige Schwankungen stehen deshalb unter "
-                    "Sonstige Effekte. Die Brücke schließt damit genau auf das EBIT Ist.")
+                    "Sonstige Effekte. E3 ist die entgangene Menge von Kunde 01 mal Plan-DB I je Stück. "
+                    "Die Brücke schließt damit genau auf das EBIT Ist.")
 
 fc_satz = (f"Ist Januar bis Oktober plus Forecast November und Dezember. Im Forecast laufen E1, E2, E4 und E5 "
            f"weiter, E3 und E6 nicht. Der November bringt voraussichtlich {s_tsd(fc_monat[11])} EBIT, der "
@@ -334,15 +351,17 @@ massnahmen = [
     ["Nr.", "Maßnahme", "EBIT-Wirkung", "Verantwortlich", "Termin"],
     ["1", "Aluminiumzuschlag auf alle Neu- und Spotaufträge ohne Preisgleitklausel (E1)",
      f"bis {s_tsd(zuschlag_dezember)} im Dezember (Obergrenze)", "Leitung Vertrieb", "ab 01.12.2026"],
-    ["2", "Überstundenstopp in der Fertigung, Ausnahmen nur mit Freigabe (E2)",
-     "offen, Überstunden sind nicht im Datenmodell", "Leitung Fertigung", "ab 23.11.2026, Wirkung beziffern bis 27.11."],
-    ["3", "Kunde 01 fragen, ob ein Teil des verschobenen Auftrags im Dezember geliefert werden kann (E3)",
+    ["2", "Frei werdende Stellen außerhalb der Fertigung nur nach Freigabe nachbesetzen (E2)",
+     f"je nicht besetzte Stelle rund {s_tsd(kosten_je_stelle_jahr)} p. a.", "Geschäftsführung",
+     "ab 01.12.2026"],
+    ["3", "Kunde 01 fragen, ob ein Teil des verschobenen Auftrags im Dezember geliefert werden kann. Kapazität ist frei, "
+          f"der Dezember läuft mit {prozent(100 * SAISON[12], 0)} der Menge (E3)",
      f"je 10 % der Menge rund {s_tsd(-wert['E3'][1] / 10)} in 2026", "Leitung Vertrieb Inland", "Anfrage bis 27.11.2026"],
     ["4", f"Preisgleitklausel Aluminium mit den drei Großkunden. Sie decken nur "
           f"{prozent(100 * grosskunden_anteil[1], 0)} des Umsatzes mit Präzisionsteilen und "
           f"{prozent(100 * grosskunden_anteil[2], 0)} mit Baugruppen, rund {prozent(anteil_offen, 0)} der "
           f"Aluminium-Mehrkosten bleiben offen (E1)",
-     f"rund {s_tsd(klausel_jahr)} p. a. ab 2027", "Leitung Vertrieb mit Leitung Einkauf",
+     f"{s_tsd(klausel_von)} bis {s_tsd(klausel_jahr)} p. a. ab 2027 (50 bis 100 % Weitergabe)", "Leitung Vertrieb mit Leitung Einkauf",
      "verhandelt bis 31.12.2026, gültig ab 01.01.2027"],
     ["5", "Neuen Tarif in den Plan 2027 übernehmen, Mehrarbeit gegen Neueinstellungen rechnen (E2)",
      f"keine Entlastung, Plan wird realistisch ({s_tsd(e2_jahr)} p. a. gegen alten Tarif)",

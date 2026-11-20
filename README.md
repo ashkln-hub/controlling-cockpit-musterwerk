@@ -34,10 +34,10 @@ Fachliche Inhalte: Soll-Ist-Vergleich (Monat und YTD), Abweichungsanalyse nach P
 ## Wichtigste Ergebnisse
 
 1. Umsatz wächst, EBIT sinkt um fast ein Drittel. Bis Oktober steigt der Umsatz gegen Vorjahr um 5,7 % auf 38,9 Mio. €, das EBIT fällt um 29 % auf 1,8 Mio. €. Das Wachstum war weitgehend geplant (Plan plus 6,2 % durch 4 % mehr Menge und 2 % höhere Preise).
-2. Gegen Plan fehlen 1,2 Mio. € EBIT, die EBIT-Marge sinkt von geplanten 7,7 % auf 4,7 %. Die EBIT-Brücke ordnet die Lücke den sechs Ereignissen zu und schließt mit einer Zeile Sonstige Effekte (plus 19 T€) genau auf das Ist.
-3. Ohne die Reparatur (einmalig) und den verschobenen Auftrag (das Ergebnis kommt 2027) läge das EBIT bei 2,3 Mio. € (Marge 6,0 %). Strukturell belasten Aluminium und Tarif mit 0,9 Mio. € brutto, nach Ersatzteilpreis und Energie bleiben netto 0,7 Mio. €.
+2. Gegen Plan fehlen 1,2 Mio. € EBIT, die EBIT-Marge sinkt von geplanten 7,7 % auf 4,7 %. Die EBIT-Brücke ordnet die Lücke den sechs Ereignissen zu und schließt mit einer Zeile Sonstige Effekte (minus 7 T€) genau auf das Ist.
+3. Bereinigt um die Reparatur (einmalig) liegt das EBIT bei 2,2 Mio. € (Marge 5,6 %). Der verschobene Auftrag (139 T€) bleibt als normales Geschäftsrisiko im Ergebnis. Strukturell belasten Aluminium und Tarif mit 0,9 Mio. € brutto, nach Ersatzteilpreis und Energie bleiben netto 0,7 Mio. €.
 4. Für 2026 erwartet der Forecast ein EBIT von 1,9 Mio. € statt 3,2 Mio. €, je nach Szenario 1,6 bis 2,1 Mio. €. Der Dezember wird wie im Plan negativ (80 % Menge bei gleichen Fixkosten).
-5. Sechs Maßnahmen mit EBIT-Wirkung, Verantwortung (Rollen) und Termin: drei kurzfristig für November und Dezember (Aluminiumzuschlag auf Neu- und Spotaufträge, Überstundenstopp, Teillieferung an Kunde 01), drei für 2027. Die Preisgleitklausel mit den drei Großkunden deckt nur rund 38 % der Aluminium-Mehrkosten.
+5. Sechs Maßnahmen mit EBIT-Wirkung, Verantwortung (Rollen) und Termin: drei kurzfristig für November und Dezember (Aluminiumzuschlag auf Neu- und Spotaufträge, Stellen nur nach Freigabe nachbesetzen, Teillieferung an Kunde 01 in den freien Dezember), drei für 2027. Die Preisgleitklausel mit den drei Großkunden deckt nur rund 38 % der Aluminium-Mehrkosten und bringt je nach Weitergabe 0,2 bis 0,5 Mio. € im Jahr.
 
 Den vollständigen Kommentar zeigt der [Monatsbericht Oktober 2026](bericht/Monatsbericht_2026-10.pdf).
 
@@ -58,7 +58,7 @@ Hypothese: Der Aluminiumpreis ist seit April um rund 12 % gestiegen. Prüfung au
 
 - **Preis, Volumen und Mix auf Umsatzbasis:** Die Abweichungsanalyse (View `v_abweichungen`) nutzt die Lehrbuchformel über Stückzahlen aller Produktgruppen. Der Mixeffekt gewichtet die Gruppen nach ihrem Preis. Er gewichtet damit den Umsatz, nicht den Deckungsbeitrag. Eine Verschiebung zu Baugruppen sieht deshalb besser aus, als sie für das Ergebnis ist. Der nächste Ausbau ist dieselbe Rechnung auf Basis DB I je Stück, mit den vorhandenen Daten möglich.
 - **Kostenabweichungen je Stück:** E1 und E5 sind Stückkostenabweichungen: Ist-Kosten minus Ist-Menge mal Plan-Kosten je Stück. Preis- und Verbrauchsabweichung stecken darin zusammen. Sie zu trennen braucht Mengen in kg und Preise je kg, die das Modell nicht hat. Dafür müsste `01_daten_erzeugen.py` eine Spalte Verbrauch je Stück bekommen.
-- **EBIT-Brücke:** Weil E1 und E5 je Stück gerechnet sind, fehlen in der Ereignissicht die Mengeneffekte auf die Kosten und zufällige Schwankungen. Die Brücke zeigt sie als eigene Zeile Sonstige Effekte, damit sie genau schließt. Das Prüfprotokoll prüft das für Oktober und YTD.
+- **EBIT-Brücke:** Weil E1 und E5 je Stück gerechnet sind, fehlen in der Ereignissicht die Mengeneffekte auf die Kosten und zufällige Schwankungen. Die Brücke zeigt sie als eigene Zeile Sonstige Effekte, damit sie genau schließt. E3 ist die entgangene Menge von Kunde 01 mal Plan-DB I je Stück. Die ganze DB-Abweichung der Baugruppen im August würde Aluminium (E1) und Energie (E5) doppelt zählen. Das Prüfprotokoll prüft das für Oktober und YTD.
 - **Umsatz je Kopf:** Basis ist die Zahl der Mitarbeitenden (Köpfe), nicht Vollzeitstellen. Der Wert ist auf zwölf Monate hochgerechnet.
 
 ## Grenzen und Ausbau

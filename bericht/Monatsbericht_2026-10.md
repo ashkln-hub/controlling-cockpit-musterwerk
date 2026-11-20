@@ -6,7 +6,7 @@ An die Geschäftsführung. Controlling, Stand Monatsabschluss Oktober 2026. Alle
 
 1. Umsatz wächst, EBIT sinkt um fast ein Drittel. Von Januar bis Oktober steigt der Umsatz gegen Vorjahr um 5,7 % auf 38,9 Mio. €, das EBIT fällt um 29 % auf 1,8 Mio. €. Das Umsatzwachstum war weitgehend geplant (Plan +6,2 % durch 4 % mehr Menge und 2 % höhere Preise).
 2. Gegen Plan fehlen bis Oktober 1,2 Mio. € EBIT. Die EBIT-Marge liegt bei 4,7 % statt 7,7 % (Vorjahr 6,9 %). Im Oktober liegt der Umsatz 0,8 % über Plan, das EBIT mit 236 T€ um 29 % darunter.
-3. Ohne die Reparatur (E6, einmalig) und den verschobenen Auftrag (E3, das Ergebnis kommt 2027) läge das EBIT bei 2,3 Mio. € (Marge 6,0 %). Dauerhaft belasten Aluminium und Tarif (E1, E2) mit 0,9 Mio. € brutto. Ersatzteilpreise und Energie (E4, E5) gleichen davon 0,2 Mio. € aus, netto bleiben 0,7 Mio. €.
+3. Bereinigt um die Reparatur (E6, einmalig) liegt das EBIT bei 2,2 Mio. € (Marge 5,6 %). Der verschobene Auftrag (E3, 139 T€) ist normales Geschäftsrisiko und bleibt im Ergebnis, er verschiebt sich ins Jahr 2027. Dauerhaft belasten Aluminium und Tarif (E1, E2) mit 0,9 Mio. € brutto. Ersatzteilpreise und Energie (E4, E5) gleichen davon 0,2 Mio. € aus, netto bleiben 0,7 Mio. €.
 4. Zum Jahresende erwarten wir im Szenario Basis ein EBIT von 1,9 Mio. € statt 3,2 Mio. €. Die Szenarien reichen von 1,6 Mio. € bis 2,1 Mio. €.
 
 ## Kennzahlen
@@ -29,16 +29,16 @@ Pp. = Prozentpunkte, VJ = Vorjahr. Umsatz je Kopf p. a. = Umsatz je Mitarbeitend
 | Nr. | Ursache | Wirkung auf | Einordnung | Oktober | YTD |
 |---|---|---|---|---|---|
 |  | EBIT Plan |  |  | 331 T€ | 2.995 T€ |
-| E1 | Aluminium seit April rund 12 % teurer | Material Präzisionsteile, Baugruppen | dauerhaft | -101 T€ | -648 T€ |
+| E1 | Aluminium seit April rund 12 % teurer | Material alle Produktgruppen | dauerhaft | -101 T€ | -648 T€ |
 | E6 | Ungeplante Maschinenreparatur im Juni | Instandhaltung (Kostenstelle 220) | einmalig | 0 T€ | -349 T€ |
 | E2 | Tarifabschluss ab Mai höher als geplant | Personal alle Kostenstellen | dauerhaft | -35 T€ | -256 T€ |
-| E3 | Kunde 01 verschiebt Baugruppen-Auftrag aus August | DB I Baugruppen | verschoben nach 2027 | 0 T€ | -165 T€ |
+| E3 | Kunde 01 verschiebt Baugruppen-Auftrag aus August | DB I Baugruppen | verschoben nach 2027 | 0 T€ | -139 T€ |
 | E4 | Preiserhöhung Ersatzteile seit Juli | Preisabweichung Ersatzteile | dauerhaft | +32 T€ | +123 T€ |
 | E5 | Energie seit März günstiger | Energie Fertigung | dauerhaft | +12 T€ | +95 T€ |
-|  | Sonstige Effekte (Menge, kleinere Abweichungen) | Kosten und Umsatz | laufend | -3 T€ | +19 T€ |
+|  | Sonstige Effekte (Menge, kleinere Abweichungen) | Kosten und Umsatz | laufend | -3 T€ | -7 T€ |
 |  | EBIT Ist |  |  | 236 T€ | 1.814 T€ |
 
-E1 und E5 sind je Stück gerechnet (Ist-Kosten minus Ist-Menge mal Plan-Kosten je Stück). Mengeneffekte auf die Kosten und zufällige Schwankungen stehen deshalb unter Sonstige Effekte. Die Brücke schließt damit genau auf das EBIT Ist.
+E1 und E5 sind je Stück gerechnet (Ist-Kosten minus Ist-Menge mal Plan-Kosten je Stück). Mengeneffekte auf die Kosten und zufällige Schwankungen stehen deshalb unter Sonstige Effekte. E3 ist die entgangene Menge von Kunde 01 mal Plan-DB I je Stück. Die Brücke schließt damit genau auf das EBIT Ist.
 
 ## Forecast Jahresende und Szenarien
 
@@ -58,8 +58,8 @@ Die Faktoren wirken nur auf November und Dezember (Umsatz, Material, Energie).
 | Nr. | Maßnahme | EBIT-Wirkung | Verantwortlich | Termin |
 |---|---|---|---|---|
 | 1 | Aluminiumzuschlag auf alle Neu- und Spotaufträge ohne Preisgleitklausel (E1) | bis +50 T€ im Dezember (Obergrenze) | Leitung Vertrieb | ab 01.12.2026 |
-| 2 | Überstundenstopp in der Fertigung, Ausnahmen nur mit Freigabe (E2) | offen, Überstunden sind nicht im Datenmodell | Leitung Fertigung | ab 23.11.2026, Wirkung beziffern bis 27.11. |
-| 3 | Kunde 01 fragen, ob ein Teil des verschobenen Auftrags im Dezember geliefert werden kann (E3) | je 10 % der Menge rund +17 T€ in 2026 | Leitung Vertrieb Inland | Anfrage bis 27.11.2026 |
-| 4 | Preisgleitklausel Aluminium mit den drei Großkunden. Sie decken nur 37 % des Umsatzes mit Präzisionsteilen und 43 % mit Baugruppen, rund 62 % der Aluminium-Mehrkosten bleiben offen (E1) | rund +451 T€ p. a. ab 2027 | Leitung Vertrieb mit Leitung Einkauf | verhandelt bis 31.12.2026, gültig ab 01.01.2027 |
+| 2 | Frei werdende Stellen außerhalb der Fertigung nur nach Freigabe nachbesetzen (E2) | je nicht besetzte Stelle rund +63 T€ p. a. | Geschäftsführung | ab 01.12.2026 |
+| 3 | Kunde 01 fragen, ob ein Teil des verschobenen Auftrags im Dezember geliefert werden kann. Kapazität ist frei, der Dezember läuft mit 80 % der Menge (E3) | je 10 % der Menge rund +14 T€ in 2026 | Leitung Vertrieb Inland | Anfrage bis 27.11.2026 |
+| 4 | Preisgleitklausel Aluminium mit den drei Großkunden. Sie decken nur 37 % des Umsatzes mit Präzisionsteilen und 43 % mit Baugruppen, rund 62 % der Aluminium-Mehrkosten bleiben offen (E1) | +225 T€ bis +451 T€ p. a. ab 2027 (50 bis 100 % Weitergabe) | Leitung Vertrieb mit Leitung Einkauf | verhandelt bis 31.12.2026, gültig ab 01.01.2027 |
 | 5 | Neuen Tarif in den Plan 2027 übernehmen, Mehrarbeit gegen Neueinstellungen rechnen (E2) | keine Entlastung, Plan wird realistisch (-416 T€ p. a. gegen alten Tarif) | Leitung Finanzen und Controlling | Planfreigabe 15.12.2026 |
-| 6 | Liefertermin für den verschobenen Auftrag von Kunde 01 im ersten Quartal 2027 schriftlich bestätigen lassen (E3) | +165 T€ DB I in 2027 (abzüglich Teillieferung aus Nr. 3) | Leitung Vertrieb Inland | bis 15.12.2026 |
+| 6 | Liefertermin für den verschobenen Auftrag von Kunde 01 im ersten Quartal 2027 schriftlich bestätigen lassen (E3) | +139 T€ DB I in 2027 (abzüglich Teillieferung aus Nr. 3) | Leitung Vertrieb Inland | bis 15.12.2026 |
