@@ -34,7 +34,7 @@ Fachliche Inhalte: Soll-Ist-Vergleich (Monat und YTD), Abweichungsanalyse nach P
 ## Wichtigste Ergebnisse
 
 1. Umsatz wächst, EBIT sinkt. Bis Oktober steigt der Umsatz gegen Vorjahr um 5,7 % auf 38,9 Mio. €, das EBIT fällt um 29 % auf 1,8 Mio. €. Das Wachstum war weitgehend geplant (Plan plus 6,2 % durch 4 % mehr Menge und 2 % höhere Preise).
-2. Gegen Plan fehlen 1,2 Mio. € EBIT, die EBIT-Marge sinkt von geplanten 7,7 % auf 4,7 %. Die EBIT-Brücke ordnet die Lücke den sechs Ereignissen zu und schließt mit einer Zeile Sonstige Effekte (minus 1 T€) genau auf das Ist. Personal ist in Tarif (Satz, minus 216 T€) und Köpfe (Menge, minus 47 T€) getrennt.
+2. Gegen Plan fehlen 1,2 Mio. € EBIT, die EBIT-Marge sinkt von geplanten 7,7 % auf 4,7 %. Die EBIT-Brücke ordnet die Lücke den sechs Ereignissen zu und schließt mit einer Zeile Sonstige Effekte (0 T€ nach Rundung, genau minus 672 €) auf das Ist. Personal ist in Tarif (Satz, minus 216 T€) und Köpfe (Menge, minus 47 T€) getrennt.
 3. Bereinigt um die Reparatur (einmalig) liegt das EBIT bei 2,2 Mio. € (Marge 5,6 %). Der verschobene Auftrag (139 T€) bleibt als normales Geschäftsrisiko im Ergebnis. Strukturell belasten Aluminium und Tarif mit 0,9 Mio. € brutto, nach Ersatzteilpreis und Energie bleiben netto 0,6 Mio. €.
 4. Für 2026 erwartet der Forecast ein EBIT von 1,9 Mio. € statt 3,2 Mio. €, je nach Szenario 1,6 bis 2,1 Mio. €. Die Maßnahmen für November und Dezember bringen je nach Erfolg 0 bis 119 T€, erwartet 53 T€. Die Annahmen stehen im Bericht. Der Dezember wird wie im Plan negativ (80 % Menge bei gleichen Fixkosten).
 5. Sechs Maßnahmen mit EBIT-Wirkung, Verantwortung (Rollen) und Termin: drei kurzfristig für November und Dezember (Aluminiumzuschlag auf Neu- und Spotaufträge, Stellen nur nach Freigabe nachbesetzen, Teillieferung an Kunde 01 in den freien Dezember), drei für 2027. Die Preisgleitklausel mit den drei Großkunden deckt nur rund 38 % der Aluminium-Mehrkosten und bringt je nach Weitergabe 0,2 bis 0,5 Mio. € im Jahr.
@@ -62,9 +62,11 @@ Hypothese: Der Aluminiumpreis ist seit April um rund 12 % gestiegen. Prüfung au
   |---|---|---|
   | Preis | plus 123 T€ | plus 123 T€ |
   | Volumen | minus 154 T€ | minus 81 T€ |
-  | Mix | minus 132 T€ | minus 67 T€ |
+  | Mix | minus 132 T€ | minus 66 T€ |
   | Variable Kosten je Stück (E1, E5) | | minus 551 T€ |
   | Summe | minus 163 T€ Umsatz | minus 575 T€ DB I |
+
+  Werte gerundet, Rundungsdifferenz auf die Position mit dem größten Rest verteilt.
 
   Auf DB-Basis kostet der Mix nur halb so viel wie die Umsatzsicht zeigt, fast alles davon bei den Baugruppen (verschobener Auftrag). Das eigentliche Ergebnisproblem sind die variablen Kosten je Stück, also Aluminium. Die Abfrage ist eine Ergänzung, Excel und Power BI rechnen weiter auf Umsatzbasis.
 - **Kostenabweichungen je Stück:** E1 und E5 sind Stückkostenabweichungen: Ist-Kosten minus Ist-Menge mal Plan-Kosten je Stück. Preis- und Verbrauchsabweichung stecken darin zusammen. Sie zu trennen braucht Mengen in kg und Preise je kg, die das Modell nicht hat. Dafür müsste `01_daten_erzeugen.py` eine Spalte Verbrauch je Stück bekommen.

@@ -56,8 +56,31 @@ def deutsch(text):
     return text.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
+def t_rund(wert):
+    """Wert in ganzen T€, so wie er im Bericht steht."""
+    return round(wert / 1000)
+
+
 def tsd(wert):
-    return deutsch(f"{wert / 1000:,.0f}") + NB + "T€"
+    return deutsch(f"{t_rund(wert):,}") + NB + "T€"
+
+
+def tsd_lesen(text):
+    """Liest eine angezeigte T€-Zahl zurück, zum Beispiel '+1.234 T€' oder '-7 T€'."""
+    return int(text.replace(NB, " ").replace("T€", "").replace(".", "").replace("+", "").strip())
+
+
+def groesster_rest(werte, summe):
+    """Rundet Werte auf ganze T€ und verteilt die Rundungsdifferenz auf die Positionen mit dem größten Rest,
+    damit die gerundeten Positionen die gerundete Summe ergeben."""
+    exakt = [w / 1000 for w in werte]
+    gerundet = [round(x) for x in exakt]
+    differenz = t_rund(summe) - sum(gerundet)
+    schritt = 1 if differenz > 0 else -1
+    reste = sorted(range(len(exakt)), key=lambda i: (exakt[i] - gerundet[i]) * schritt, reverse=True)
+    for i in reste[:abs(differenz)]:
+        gerundet[i] += schritt
+    return gerundet
 
 
 def mio(wert):
@@ -369,14 +392,21 @@ bruecke = [["Nr.", "Ursache", "Wirkung auf", "Einordnung", "Oktober", "YTD"],
            ["", "EBIT Plan", "", "", tsd(m_plan["EBIT"]), tsd(y_plan["EBIT"])]]
 for nr, ursache, wirkung, art, (w_m, w_y) in EREIGNISSE:
     bruecke.append([nr, ursache, wirkung, art, s_tsd(w_m), s_tsd(w_y)])
+# Angezeigte Sonstige Effekte: gerundetes EBIT Ist minus gerundetes EBIT Plan minus Summe der gerundeten
+# Einzelzeilen. So ergeben die angezeigten Zeilen genau das angezeigte EBIT Ist. Die Rechnung bleibt gleich.
+sonstige_anzeige = tuple(
+    t_rund((m_ist if i == 0 else y_ist)["EBIT"]) - t_rund((m_plan if i == 0 else y_plan)["EBIT"])
+    - sum(t_rund(w[i]) for w in wert.values())
+    for i in (0, 1))
 bruecke.append(["", "Sonstige Effekte (Menge, kleinere Abweichungen)", "Kosten und Umsatz", "laufend",
-                s_tsd(sonstige[0]), s_tsd(sonstige[1])])
+                s_tsd(sonstige_anzeige[0] * 1000), s_tsd(sonstige_anzeige[1] * 1000)])
 bruecke.append(["", "EBIT Ist", "", "", tsd(m_ist["EBIT"]), tsd(y_ist["EBIT"])])
 bruecke_fussnote = ("E1 und E5 sind je Stück gerechnet (Ist-Kosten minus Ist-Menge mal Plan-Kosten je Stück). "
                     "Mengeneffekte auf die Kosten und zufällige Schwankungen stehen deshalb unter "
                     "Sonstige Effekte. E3 ist die entgangene Menge von Kunde 01 mal Plan-DB I je Stück. Personal ist "
                     "in Satz (Tarif, E2) und Menge (Köpfe) getrennt. "
-                    "Die Brücke schließt damit genau auf das EBIT Ist.")
+                    "Die Brücke schließt damit genau auf das EBIT Ist. Werte in T€ gerundet, die "
+                    "Rundungsdifferenz steht unter Sonstige Effekte.")
 
 fc_satz = (f"Ist Januar bis Oktober plus Forecast November und Dezember. Im Forecast laufen E1, E2, E4 und E5 "
            f"weiter, E3 und E6 nicht. Der November bringt voraussichtlich {s_tsd(fc_monat[11])} EBIT, der "
@@ -568,6 +598,30 @@ md = [
 # Prüfprotokoll
 # ---------------------------------------------------------------------------
 
+# Preis, Volumen, Mix auf DB-Basis aus sql/09_abweichungen_db.sql (Zeile Gesamt), für die Tabelle im README.
+# Die Abfrage liefert Euro. Für die Anzeige in T€ geht die Rundungsdifferenz an die Position mit dem größten Rest.
+DB_SQL = BASIS / "sql" / "09_abweichungen_db.sql"
+db_abfrage = "\n".join(z for z in DB_SQL.read_text(encoding="utf-8").splitlines() if not z.startswith("."))
+db_gesamt = [r for r in con.execute(db_abfrage) if r["produktgruppe"] == "Gesamt"][0]
+DB_POSITIONEN = [("Preis", "preis"), ("Volumen", "volumen"), ("Mix", "mix"),
+                 ("Variable Kosten je Stück (E1, E5)", "kosten")]
+db_anzeige = dict(zip([n for n, _ in DB_POSITIONEN],
+                      groesster_rest([db_gesamt[s] for _, s in DB_POSITIONEN], db_gesamt["db_abweichung"])))
+db_summe_anzeige = t_rund(db_gesamt["db_abweichung"])
+
+
+def readme_db_tabelle():
+    """Liest die Spalte DB-Basis der Tabelle im README, zum Beispiel 'minus 81 T€'."""
+    werte = {}
+    for zeile in (BASIS / "README.md").read_text(encoding="utf-8").splitlines():
+        teile = [t.strip() for t in zeile.strip().strip("|").split("|")]
+        if len(teile) == 3 and (teile[0] in db_anzeige or teile[0] == "Summe"):
+            text = teile[2].replace("DB I", "").replace("T€", "").strip()
+            zahl = int(text.split()[-1].replace(".", ""))
+            werte[teile[0]] = -zahl if text.startswith("minus") else zahl
+    return werte
+
+
 fehler = 0
 zeilen = [f"PDF-Seiten: {anzahl_seiten} ({'OK' if anzahl_seiten == 1 else 'FEHLER'})"]
 fehler += anzahl_seiten != 1
@@ -586,6 +640,30 @@ for name, i in (("Oktober", 0), ("YTD", 1)):
     ok = abs(probe - (m_ist if i == 0 else y_ist)["EBIT"]) < 1
     fehler += not ok
     zeilen.append(f"Brücke {name} schließt auf EBIT Ist: {'OK' if ok else 'FEHLER'}")
+
+# Angezeigte Werte: Summe der angezeigten Zeilen gleich angezeigtes EBIT Ist (aus der Tabelle zurückgelesen)
+for name, spalte in (("Oktober", 4), ("YTD", 5)):
+    angezeigt = [tsd_lesen(z[spalte]) for z in bruecke[1:]]
+    summe, ist_angezeigt = sum(angezeigt[:-1]), angezeigt[-1]
+    ok = summe == ist_angezeigt
+    fehler += not ok
+    zeilen.append(f"Brücke {name} angezeigt (T€): " + " ".join(f"{w:+d}" for w in angezeigt[:-1])
+                  + f" = {summe}, EBIT Ist angezeigt {ist_angezeigt}: {'OK' if ok else 'FEHLER'}")
+
+# DB-Basis: angezeigte Positionen ergeben die angezeigte Summe, und das README zeigt genau diese Werte
+zeilen.append("Preis, Volumen, Mix auf DB-Basis YTD (Euro aus sql/09_abweichungen_db.sql, T€ wie angezeigt):")
+for name, spalte in DB_POSITIONEN:
+    zeilen.append(f"  {name:<35} {db_gesamt[spalte]:>12,.0f}  {db_anzeige[name]:>+6d} T€")
+zeilen.append(f"  {'Summe DB I':<35} {db_gesamt['db_abweichung']:>12,.0f}  {db_summe_anzeige:>+6d} T€")
+ok = sum(db_anzeige.values()) == db_summe_anzeige
+fehler += not ok
+zeilen.append(f"DB-Basis angezeigt (T€): " + " ".join(f"{w:+d}" for w in db_anzeige.values())
+              + f" = {sum(db_anzeige.values())}, Summe angezeigt {db_summe_anzeige}: {'OK' if ok else 'FEHLER'}")
+readme = readme_db_tabelle()
+soll = {**db_anzeige, "Summe": db_summe_anzeige}
+ok = readme == soll
+fehler += not ok
+zeilen.append(f"README-Tabelle DB-Basis gleich den angezeigten Werten: {'OK' if ok else 'FEHLER ' + str(readme)}")
 zeilen.append(f"Fehler: {fehler}")
 text = "\n".join(zeilen)
 print(text)

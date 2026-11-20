@@ -36,10 +36,10 @@ Pp. = Prozentpunkte, VJ = Vorjahr. Umsatz je Kopf p. a. = Umsatz je Mitarbeitend
 | E3 | Kunde 01 verschiebt Baugruppen-Auftrag aus August | DB I Baugruppen | verschoben nach 2027 | 0 T€ | -139 T€ |
 | E4 | Preiserhöhung Ersatzteile seit Juli | Preisabweichung Ersatzteile | dauerhaft | +32 T€ | +123 T€ |
 | E5 | Energie seit März günstiger | Energie Fertigung | dauerhaft | +12 T€ | +95 T€ |
-|  | Sonstige Effekte (Menge, kleinere Abweichungen) | Kosten und Umsatz | laufend | -3 T€ | -1 T€ |
+|  | Sonstige Effekte (Menge, kleinere Abweichungen) | Kosten und Umsatz | laufend | -3 T€ | 0 T€ |
 |  | EBIT Ist |  |  | 236 T€ | 1.814 T€ |
 
-E1 und E5 sind je Stück gerechnet (Ist-Kosten minus Ist-Menge mal Plan-Kosten je Stück). Mengeneffekte auf die Kosten und zufällige Schwankungen stehen deshalb unter Sonstige Effekte. E3 ist die entgangene Menge von Kunde 01 mal Plan-DB I je Stück. Personal ist in Satz (Tarif, E2) und Menge (Köpfe) getrennt. Die Brücke schließt damit genau auf das EBIT Ist.
+E1 und E5 sind je Stück gerechnet (Ist-Kosten minus Ist-Menge mal Plan-Kosten je Stück). Mengeneffekte auf die Kosten und zufällige Schwankungen stehen deshalb unter Sonstige Effekte. E3 ist die entgangene Menge von Kunde 01 mal Plan-DB I je Stück. Personal ist in Satz (Tarif, E2) und Menge (Köpfe) getrennt. Die Brücke schließt damit genau auf das EBIT Ist. Werte in T€ gerundet, die Rundungsdifferenz steht unter Sonstige Effekte.
 
 ## Forecast Jahresende und Szenarien
 

@@ -15,6 +15,9 @@
 -- Kontrolle: Preis plus Volumen plus Mix plus Kosten ergibt die DB-I-Abweichung.
 -- Die Kostenabweichung enthält Aluminium (E1) und Energie (E5).
 --
+-- Die Abfrage liefert ganze Euro, die Summe stimmt dort genau. Die Tabelle im README zeigt T€:
+-- Werte gerundet, Rundungsdifferenz auf die Position mit dem größten Rest verteilt.
+-- Das rechnet python/03_bericht.py und prüft es im Prüfprotokoll.
 -- Eigenständige Abfrage, nicht Teil der Datenbank-Views. Excel und Power BI bleiben unverändert.
 -- Ausführen: sqlite3 daten/controlling.db ".read sql/09_abweichungen_db.sql"
 
