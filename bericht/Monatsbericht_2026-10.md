@@ -13,14 +13,14 @@ An die Geschäftsführung. Controlling, Stand Monatsabschluss Oktober 2026. Alle
 
 | Kennzahl | Okt. Ist | Okt. Plan | Abw. Plan | Okt. VJ | YTD Ist | YTD Plan | Abw. Plan | YTD VJ | Abw. VJ |
 |---|---|---|---|---|---|---|---|---|---|
-| Umsatz | 4.003 T€ | 3.970 T€ | +33 T€ | 3.742 T€ | 38.942 T€ | 39.104 T€ | -163 T€ | 36.830 T€ | +5,7 % |
+| Umsatz | 4.003 T€ | 3.970 T€ | +33 T€ | 3.742 T€ | 38.942 T€ | 39.104 T€ | -162 T€ | 36.830 T€ | +5,7 % |
 | DB I | 2.027 T€ | 2.086 T€ | -59 T€ | 1.978 T€ | 19.970 T€ | 20.545 T€ | -575 T€ | 19.493 T€ | +2,4 % |
-| DB-Marge | 50,6 % | 52,5 % | -1,9 Pp. | 52,9 % | 51,3 % | 52,5 % | -1,3 Pp. | 52,9 % | -1,6 Pp. |
-| EBIT | 236 T€ | 331 T€ | -95 T€ | 301 T€ | 1.814 T€ | 2.995 T€ | -1.180 T€ | 2.559 T€ | -29,1 % |
+| DB-Marge | 50,6 % | 52,5 % | -1,9 Pp. | 52,9 % | 51,3 % | 52,5 % | -1,2 Pp. | 52,9 % | -1,6 Pp. |
+| EBIT | 236 T€ | 331 T€ | -95 T€ | 301 T€ | 1.814 T€ | 2.995 T€ | -1.181 T€ | 2.559 T€ | -29,1 % |
 | EBIT-Marge | 5,9 % | 8,3 % | -2,4 Pp. | 8,0 % | 4,7 % | 7,7 % | -3,0 Pp. | 6,9 % | -2,3 Pp. |
 | Materialquote | 46,6 % | 44,4 % | +2,2 Pp. | 44,0 % | 45,9 % | 44,4 % | +1,5 Pp. | 44,0 % | +2,0 Pp. |
 | Personalquote | 32,1 % | 31,5 % | +0,6 Pp. | 31,7 % | 32,8 % | 32,0 % | +0,8 Pp. | 32,6 % | +0,2 Pp. |
-| Umsatz je Kopf p. a. | 197 T€ | 194 T€ | +2 T€ | 188 T€ | 190 T€ | 192 T€ | -2 T€ | 183 T€ | +4,0 % |
+| Umsatz je Kopf p. a. | 197 T€ | 194 T€ | +3 T€ | 188 T€ | 190 T€ | 192 T€ | -2 T€ | 183 T€ | +4,0 % |
 
 Pp. = Prozentpunkte, VJ = Vorjahr. Umsatz je Kopf p. a. = Umsatz je Mitarbeitendem (Köpfe, nicht Vollzeitstellen), auf zwölf Monate hochgerechnet.
 

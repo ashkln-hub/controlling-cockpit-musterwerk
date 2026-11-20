@@ -1,7 +1,7 @@
 Prüfprotokoll Controlling-Projekt Musterwerk Leinetal GmbH (fiktiv)
 Alle Daten sind fiktiv und mit Python erzeugt.
 
-### Rohdaten (Lauf 20.11.2026 19:42)
+### Rohdaten (Lauf 20.11.2026 19:45)
 python/02_pruefungen.py
 OK           Umsatz 2026 Ist plus Forecast zwischen 40 und 50 Mio. Euro (46,166,419 Euro)
 OK           Keine negativen Mengen (kleinste Menge 0)
@@ -14,7 +14,7 @@ OK           Forecast nur November und Dezember 2026 (2026-11-01, 2026-12-01)
 OK           Annahmen im Excel gleich Annahmen aus Python (0 abweichende Werte)
 Fehler: 0
 
-### SQL (Lauf 20.11.2026 19:42)
+### SQL (Lauf 20.11.2026 19:45)
 sql/99_pruefungen.sql gegen daten/controlling.db
 OK       1 Summe fakt_umsatz gleich Summe v_soll_ist (Plan, Ist, Forecast) (Differenzen 0 / 0 / 0)
 OK       2 Preis plus Volumen plus Mix gleich Gesamtabweichung (größte Differenz 0.0)
@@ -41,7 +41,7 @@ dim_konto | 8
 7 Keine verletzten Fremdschlüssel | OK | 0 Verstöße
 8 Keine Ist-Werte nach Oktober 2026 | OK | 0 Zeilen
 
-### Excel (Lauf 20.11.2026 19:42)
+### Excel (Lauf 20.11.2026 19:45)
 Datei: Controlling_Modell_Musterwerk.xlsx
 Quelle      Monat   Größe             SQL   Excel/Bericht   Differenz  Ergebnis
 Excel Plan      1  Umsatz       3,969,993       3,969,993        0.00  OK
@@ -75,7 +75,7 @@ Excel YTD          Gesamt        -162,603        -162,603        0.00  OK
 Deckblatt Gesamtergebnis der Kontrollzellen: Alle Kontrollen OK
 Fehler: 0
 
-### Bericht (Lauf 20.11.2026 19:42)
+### Bericht (Lauf 20.11.2026 19:45)
 PDF-Seiten: 1 (OK)
 Stichprobe für den Abgleich mit SQL und Excel (aus v_kpi, Szenario Ist):
   Januar   Umsatz    3,990,597  DB I    2,107,095  EBIT      339,417
@@ -104,9 +104,12 @@ Preis, Volumen, Mix auf DB-Basis YTD (Euro aus sql/09_abweichungen_db.sql, T€ 
   Summe DB I                              -575,480    -575 T€
 DB-Basis angezeigt (T€): +123 -81 -66 -551 = -575, Summe angezeigt -575: OK
 README-Tabelle DB-Basis gleich den angezeigten Werten: OK
+Kennzahlen Oktober: Abweichung gleich Ist minus Plan wie angezeigt, 8 Zeilen: OK
+Kennzahlen YTD: Abweichung gleich Ist minus Plan wie angezeigt, 8 Zeilen: OK
+  EBIT YTD: 1.814 T€ minus 2.995 T€ = -1.181 T€
 Fehler: 0
 
-### Textprüfung (Lauf 20.11.2026 19:42)
+### Textprüfung (Lauf 20.11.2026 19:46)
 ÜBERSPRUNGEN  .gitattributes (Binärdatei)
 OK            .gitignore
 OK            bericht/Monatsbericht_2026-10.md

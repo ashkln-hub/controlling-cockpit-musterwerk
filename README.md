@@ -66,7 +66,7 @@ Hypothese: Der Aluminiumpreis ist seit April um rund 12 % gestiegen. Prüfung au
   | Variable Kosten je Stück (E1, E5) | | minus 551 T€ |
   | Summe | minus 163 T€ Umsatz | minus 575 T€ DB I |
 
-  Werte gerundet, Rundungsdifferenz auf die Position mit dem größten Rest verteilt.
+  Werte gerundet, Rundungsdifferenz auf die Position mit dem größten Rest verteilt. Die Kennzahlentabelle im Bericht zeigt für den Umsatz minus 162 T€, weil dort gerundetes Ist minus gerundeter Plan steht (38.942 minus 39.104). Genau sind es minus 162.603 €.
 
   Auf DB-Basis kostet der Mix nur halb so viel wie die Umsatzsicht zeigt, fast alles davon bei den Baugruppen (verschobener Auftrag). Das eigentliche Ergebnisproblem sind die variablen Kosten je Stück, also Aluminium. Die Abfrage ist eine Ergänzung, Excel und Power BI rechnen weiter auf Umsatzbasis.
 - **Kostenabweichungen je Stück:** E1 und E5 sind Stückkostenabweichungen: Ist-Kosten minus Ist-Menge mal Plan-Kosten je Stück. Preis- und Verbrauchsabweichung stecken darin zusammen. Sie zu trennen braucht Mengen in kg und Preise je kg, die das Modell nicht hat. Dafür müsste `01_daten_erzeugen.py` eine Spalte Verbrauch je Stück bekommen.

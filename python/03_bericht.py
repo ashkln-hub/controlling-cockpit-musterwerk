@@ -143,9 +143,11 @@ def zelle(groesse, wert):
 
 
 def abw(groesse, ist, plan):
+    """Abweichung als Differenz der angezeigten (gerundeten) Werte, damit Ist minus Plan in der Tabelle aufgeht."""
     if groesse in PROZENT_GROESSEN:
-        return vorzeichen(pp(ist - plan), ist - plan)
-    return s_tsd(ist - plan)
+        differenz = round(round(ist, 1) - round(plan, 1), 1)
+        return vorzeichen(pp(differenz), differenz)
+    return s_tsd((t_rund(ist) - t_rund(plan)) * 1000)
 
 
 def abw_vj(groesse, ist, vj):
@@ -664,6 +666,28 @@ soll = {**db_anzeige, "Summe": db_summe_anzeige}
 ok = readme == soll
 fehler += not ok
 zeilen.append(f"README-Tabelle DB-Basis gleich den angezeigten Werten: {'OK' if ok else 'FEHLER ' + str(readme)}")
+
+
+def zahl_lesen(text):
+    """Liest eine angezeigte Zahl zurück: T€ als ganze Zahl, Prozent und Pp. mit einer Nachkommastelle."""
+    if "T€" in text:
+        return tsd_lesen(text)
+    roh = text.replace(NB, " ").replace("Pp.", "").replace("%", "").replace("+", "").strip()
+    return round(float(roh.replace(".", "").replace(",", ".")), 1)
+
+
+# Kennzahlentabelle: angezeigte Abweichung gleich angezeigtes Ist minus angezeigter Plan
+for name, (s_ist, s_plan, s_abw) in (("Oktober", (1, 2, 3)), ("YTD", (5, 6, 7))):
+    falsch = []
+    for z in kpi_tabelle[1:]:
+        ist, plan, abweichung = (zahl_lesen(z[s]) for s in (s_ist, s_plan, s_abw))
+        if round(ist - plan, 1) != abweichung:
+            falsch.append(f"{z[0]} ({ist} minus {plan} ist nicht {abweichung})")
+    fehler += bool(falsch)
+    zeilen.append(f"Kennzahlen {name}: Abweichung gleich Ist minus Plan wie angezeigt, "
+                  f"{len(kpi_tabelle) - 1} Zeilen: {'OK' if not falsch else 'FEHLER ' + ', '.join(falsch)}")
+ebit_zeile = [z for z in kpi_tabelle if z[0] == "EBIT"][0]
+zeilen.append(f"  EBIT YTD: {ebit_zeile[5]} minus {ebit_zeile[6]} = {ebit_zeile[7]}".replace(NB, " "))
 zeilen.append(f"Fehler: {fehler}")
 text = "\n".join(zeilen)
 print(text)
