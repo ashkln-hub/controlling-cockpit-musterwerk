@@ -24,6 +24,14 @@ An die Geschäftsführung. Controlling, Stand Monatsabschluss Oktober 2026. Alle
 
 Pp. = Prozentpunkte, VJ = Vorjahr. Umsatz je Kopf p. a. = Umsatz je Mitarbeitendem (Köpfe, nicht Vollzeitstellen), auf zwölf Monate hochgerechnet.
 
+## Ausgewählte Monate (Ist gegen Plan)
+
+| Monat | Umsatz Ist | Umsatz Plan | DB I Ist | DB I Plan | EBIT Ist | EBIT Plan |
+|---|---|---|---|---|---|---|
+| Januar | 3.991 T€ | 3.970 T€ | 2.107 T€ | 2.086 T€ | 339 T€ | 331 T€ |
+| Juni | 3.973 T€ | 3.970 T€ | 2.005 T€ | 2.086 T€ | -145 T€ | 331 T€ |
+| Oktober | 4.003 T€ | 3.970 T€ | 2.027 T€ | 2.086 T€ | 236 T€ | 331 T€ |
+
 ## EBIT-Brücke Plan zu Ist
 
 | Nr. | Ursache | Wirkung auf | Einordnung | Oktober | YTD |

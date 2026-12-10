@@ -466,19 +466,25 @@ massnahmen = [
      "bis 15.12.2026"],
 ]
 
+# Ausgewählte Monate (Januar, Juni, Oktober) aus v_kpi, damit Bericht, SQL und Excel für drei Monate vergleichbar sind
+monate_tabelle = [["Monat", "Umsatz Ist", "Umsatz Plan", "DB I Ist", "DB I Plan", "EBIT Ist", "EBIT Plan"]]
+for m, name in STICHPROBE.items():
+    ist_m, plan_m = stichprobe[m], kpi_monat("Plan", JAHR, m)
+    monate_tabelle.append([name, tsd(ist_m["umsatz"]), tsd(plan_m["umsatz"]), tsd(ist_m["db1"]), tsd(plan_m["db1"]),
+                           tsd(ist_m["ebit"]), tsd(plan_m["ebit"])])
 # ---------------------------------------------------------------------------
 # PDF
 # ---------------------------------------------------------------------------
 
-DUNKEL = colors.HexColor("#1F3864")
+DUNKEL =colors.HexColor("#1F3864")
 st_titel = ParagraphStyle("titel", fontName="Helvetica-Bold", fontSize=14, leading=17, textColor=DUNKEL)
 st_unter = ParagraphStyle("unter", fontName="Helvetica", fontSize=7.4, leading=9.2,
                           textColor=colors.HexColor("#595959"))
 st_h = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=9.8, leading=12, textColor=DUNKEL,
-                      spaceBefore=4, spaceAfter=2)
-st_text = ParagraphStyle("text", fontName="Helvetica", fontSize=8.0, leading=9.8, spaceAfter=1)
-st_zelle = ParagraphStyle("zelle", fontName="Helvetica", fontSize=7.1, leading=8.4)
-GROESSE = 7.1
+                      spaceBefore=3, spaceAfter=1.5)
+st_text = ParagraphStyle("text", fontName="Helvetica", fontSize=8.0, leading=9.5, spaceAfter=0.5)
+st_zelle = ParagraphStyle("zelle", fontName="Helvetica", fontSize=6.9, leading=8.1)
+GROESSE = 6.9
 
 
 def tabelle(daten, breiten, rechts_ab=1, umbruch=(), fett_zeilen=(), farbe_ab=None):
@@ -493,8 +499,8 @@ def tabelle(daten, breiten, rechts_ab=1, umbruch=(), fett_zeilen=(), farbe_ab=No
         ("LINEBELOW", (0, 0), (-1, -1), 0.3, colors.HexColor("#BFBFBF")),
         ("ALIGN", (rechts_ab, 0), (-1, -1), "RIGHT"),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 1.5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5),
+        ("TOPPADDING", (0, 0), (-1, -1), 1.0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 1.0),
     ]
     for i in fett_zeilen:
         stil += [("FONT", (0, i), (-1, i), "Helvetica-Bold", GROESSE),
@@ -529,6 +535,8 @@ inhalt = [
 ]
 inhalt += [Paragraph(f"{i}. {s}", st_text) for i, s in enumerate(kernaussagen, start=1)]
 inhalt += [Paragraph("Kennzahlen", st_h), kpi_tabelle_pdf(), Spacer(1, 1.5), Paragraph(kpi_fussnote, st_unter),
+           Paragraph("Ausgewählte Monate (Ist gegen Plan)", st_h),
+           tabelle(monate_tabelle, [2.75 * cm] + [2.4 * cm] * 6, farbe_ab=99),
            Paragraph("EBIT-Brücke Plan zu Ist", st_h),
            tabelle(bruecke, [0.8 * cm, 6.4 * cm, 4.6 * cm, 2.6 * cm, 1.7 * cm, 1.7 * cm],
                    rechts_ab=4, fett_zeilen=(1, len(bruecke) - 1), farbe_ab=4),
@@ -538,12 +546,12 @@ inhalt += [Paragraph("Kennzahlen", st_h), kpi_tabelle_pdf(), Spacer(1, 1.5), Par
                    fett_zeilen=(1,)),
            Spacer(1, 1.5), Paragraph(sz_fussnote, st_unter),
            Paragraph("Maßnahmen", st_h),
-           tabelle(massnahmen, [0.7 * cm, 7.6 * cm, 3.6 * cm, 2.8 * cm, 3.1 * cm], rechts_ab=99,
+           tabelle(massnahmen, [0.7 * cm, 8.3 * cm, 3.3 * cm, 2.5 * cm, 3.0 * cm], rechts_ab=99,
                    umbruch=(1, 2, 3, 4))]
 
 seiten = []
 doc = SimpleDocTemplate(str(ZIEL / "Monatsbericht_2026-10.pdf"), pagesize=A4,
-                        leftMargin=1.6 * cm, rightMargin=1.6 * cm, topMargin=0.9 * cm, bottomMargin=0.8 * cm,
+                        leftMargin=1.6 * cm, rightMargin=1.6 * cm, topMargin=0.75 * cm, bottomMargin=0.65 * cm,
                         title="Monatsbericht Oktober 2026", author="Controlling (fiktiv)")
 doc.build(inhalt, onLaterPages=lambda c, d: seiten.append(d.page))
 anzahl_seiten = 1 + len(seiten)
@@ -574,6 +582,10 @@ md = [
     md_tabelle(kpi_tabelle),
     "",
     kpi_fussnote,
+    "",
+    "## Ausgewählte Monate (Ist gegen Plan)",
+    "",
+    md_tabelle(monate_tabelle),
     "",
     "## EBIT-Brücke Plan zu Ist",
     "",

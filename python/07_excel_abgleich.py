@@ -67,8 +67,8 @@ for szenario, erste in tabellen.items():
             zeilen.append(f"{'Excel ' + szenario:<11}{m:>6}{groesse:>8}{sql[groesse]:>16,.0f}{excel[groesse]:>16,.0f}"
                           f"{diff:>12,.2f}  {'OK' if ok else 'FEHLER'}")
 
-# Dritter Abgleich: Kennzahlentabelle im Monatsbericht (Oktober und YTD, in T€) gegen v_kpi.
-# Die Stichprobe Januar, Juni, Oktober steht nur im Prüfprotokoll, nicht im Bericht.
+# Dritter Abgleich: Kennzahlentabelle im Monatsbericht (Oktober und YTD, in T€) und die Tabelle
+# Ausgewählte Monate (Januar, Juni, Oktober, in T€) gegen v_kpi.
 BERICHT = BASIS / "bericht" / "Monatsbericht_2026-10.md"
 SPALTEN = {"Okt": 1, "YTD": 5}
 
@@ -99,6 +99,27 @@ if BERICHT.exists():
     if gefunden != 6:
         fehler += 1
         zeilen.append(f"Kennzahlentabelle im Bericht unvollständig ({gefunden} von 6 Werten)")
+
+    # Tabelle Ausgewählte Monate: Spalten Umsatz Ist (1), DB I Ist (3), EBIT Ist (5)
+    monate = {"Januar": 1, "Juni": 6, "Oktober": 10}
+    gefunden = 0
+    for zeile_md in BERICHT.read_text(encoding="utf-8").splitlines():
+        teile = [t.strip() for t in zeile_md.strip().strip("|").split("|")]
+        if len(teile) == 7 and teile[0] in monate:
+            sql_m = dict(zip(["Umsatz", "DB I", "EBIT"], con.execute(
+                "SELECT umsatz, db1, ebit FROM v_kpi WHERE jahr = 2026 AND monat = ? AND szenario = 'Ist'",
+                (monate[teile[0]],)).fetchone()))
+            for groesse, spalte_nr in (("Umsatz", 1), ("DB I", 3), ("EBIT", 5)):
+                gefunden += 1
+                b = tsd_lesen(teile[spalte_nr])
+                s = sql_m[groesse] / 1000
+                ok = abs(b - s) <= 0.5
+                fehler += not ok
+                zeilen.append(f"{'Bericht':<11}{teile[0][:3]:>6}{groesse:>8}{s:>14,.0f}T€{b:>14,.0f}T€"
+                              f"{b - s:>12,.2f}  {'OK' if ok else 'FEHLER'}")
+    if gefunden != 9:
+        fehler += 1
+        zeilen.append(f"Tabelle Ausgewählte Monate im Bericht unvollständig ({gefunden} von 9 Werten)")
 else:
     zeilen.append("Monatsbericht nicht gefunden, Abgleich Bericht übersprungen")
 

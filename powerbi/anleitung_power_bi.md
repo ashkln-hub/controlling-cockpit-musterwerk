@@ -89,7 +89,7 @@ Warum markieren: Erst mit markierter Datumstabelle rechnen TOTALYTD und SAMEPERI
 
 1. Start, Daten eingeben. Leere Tabelle mit dem Namen `Kennzahlen` laden. Sie nimmt alle Measures auf.
 2. Start, Daten eingeben. Tabelle `Wasserfall` mit der Spalte `Schritt` und den Zeilen `1 Preis`, `2 Volumen`, `3 Mix` laden. Die Zahlen am Anfang legen die Reihenfolge im Wasserfall fest.
-3. TMDL-Ansicht öffnen (Symbol TMDL in der linken Leiste). Den ganzen Inhalt von `measures_tmdl.tmdl` einfügen und auf Übernehmen klicken. Das legt alle 47 Measures mit Zahlenformat in sechs Anzeigeordnern an.
+3. TMDL-Ansicht öffnen (Symbol TMDL in der linken Leiste). Den ganzen Inhalt von `measures_tmdl.tmdl` einfügen und auf Übernehmen klicken. Das legt alle 49 Measures mit Zahlenformat in sechs Anzeigeordnern an.
 4. Der Editor meldet danach viele Probleme der Art "Cannot find name". Das ist kein Fehler. Der Editor prüft gegen das Modell vor dem Übernehmen, als die Measures noch fehlten. Entscheidend ist die grüne Meldung, dass die Änderungen übernommen wurden.
 5. Prüfen: DAX-Abfrageansicht öffnen, den Inhalt von `measures_abfrage.dax` einfügen und Ausführen. Die Werte müssen Abschnitt 7 entsprechen.
 6. Die leere Spalte der Tabelle Kennzahlen ausblenden.

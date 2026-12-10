@@ -27,7 +27,7 @@ Das fiktive Unternehmen ist ein Zulieferer für Metall- und Kunststoffkomponente
 | 2. Datenbank | Tabellen, Views für Soll-Ist, Deckungsbeitrag, Kostenstellen und BAB, Preis-, Volumen- und Mixabweichung, Kennzahlen, Prüfabfragen | SQLite |
 | 3. Excel-Modell | Annahmen, Plan 2026 nur mit Formeln, Soll-Ist, DB-Rechnung, BAB, Abweichungen, Forecast mit Szenario-Schalter, Kontrollzellen | Excel |
 | 4. Dashboard | Fünf Seiten: Übersicht, Soll-Ist, Abweichungen, Produktgruppen, Kostenstellen | Power BI |
-| 5. Bericht | Monatsbericht Oktober 2026 auf einer Seite: Kernaussagen, Kennzahlen, EBIT-Brücke, Szenarien, Maßnahmen. Zahlen direkt aus der Datenbank | Python (reportlab) |
+| 5. Bericht | Monatsbericht Oktober 2026 auf einer Seite: Kernaussagen, Kennzahlen, drei ausgewählte Monate, EBIT-Brücke, Szenarien, Maßnahmen. Zahlen direkt aus der Datenbank | Python (reportlab) |
 
 Fachliche Inhalte: Soll-Ist-Vergleich (Monat und YTD), Abweichungsanalyse nach Preis, Volumen und Mix, mehrstufige Deckungsbeitragsrechnung (DB I und DB II), Kostenstellenrechnung mit Betriebsabrechnungsbogen und einer Umlagestufe, Budget, Rolling Forecast mit drei Szenarien, Kennzahlen mit Vorjahresvergleich, EBIT-Brücke Plan zu Ist und ein Management-Kommentar mit Maßnahmen.
 
